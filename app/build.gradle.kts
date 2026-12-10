@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
-    kotlin("plugin.serialization") version "1.9.24"
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -30,8 +30,8 @@ android {
     defaultConfig {
         minSdk = 29
         targetSdk = 36
-        versionCode = 521
-        versionName = "5.21"
+        versionCode = 600
+        versionName = "6.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,11 +40,11 @@ android {
     productFlavors {
         create("fdroid") {
             dimension = "market"
-            applicationId = "spam.blocker"
+            applicationId = "com.hdg.removespammers"
         }
         create("googleplay") {
             dimension = "market"
-            applicationId = "spam.blocker.googleplay"
+            applicationId = "com.hdg.removespammers.play"
         }
     }
 
@@ -74,11 +74,14 @@ android {
     }
     buildFeatures {
         compose = true
-        viewBinding = true
         buildConfig = true
     }
 
     testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+            all { it.useJUnitPlatform() }
+        }
         packaging {
             resources.excludes.add("META-INF/LICENSE.md")
             resources.excludes.add("META-INF/LICENSE-notice.md")
@@ -123,9 +126,14 @@ dependencies {
     implementation(libs.compose.activity) // for ComponentActivity
     implementation(libs.compose.material3) // for components like Scaffold, Surface
     implementation(libs.compose.ui)
+    implementation(libs.compose.material.icons.extended)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+    implementation(libs.androidx.core.splashscreen)
 
     // testing
     testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.mockk)
