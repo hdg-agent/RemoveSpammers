@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -46,9 +47,9 @@ import spam.blocker.util.Util.inRange
 import spam.blocker.util.hasFolderAccess
 import spam.blocker.util.toFolderDisplayName
 
-const val BUTTON_CORNER_RADIUS = 4
+const val BUTTON_CORNER_RADIUS = 12
 const val BUTTON_H_PADDING = 12
-const val BUTTON_H = 26
+const val BUTTON_H = 34
 
 // The built-in Button is based on Surface, which has a minimal width as 48dp,
 //  as: minimumInteractiveComponentSize
@@ -69,17 +70,27 @@ fun Button(
 ) {
     val C = G.palette
 
+    val resolvedBg = when {
+        backgroundColor != Color.Unspecified -> if (enabled) backgroundColor else backgroundColor.copy(alpha = 0.5f)
+        borderColor != Color.Unspecified -> borderColor.copy(alpha = if (enabled) 0.10f else 0.04f)
+        else -> Color.Transparent
+    }
+    val resolvedBorder = when {
+        !enabled -> C.disabled.copy(alpha = 0.45f)
+        borderColor != Color.Unspecified -> borderColor.copy(alpha = 0.45f)
+        else -> Color.Transparent
+    }
+
     Box(
         modifier = modifier
             .heightIn(min = BUTTON_H.dp)
+            .clip(shape)
+            .background(resolvedBg)
             .border(
                 width = borderWidth,
-                color = if (enabled) borderColor else C.disabled,
+                color = resolvedBorder,
                 shape = shape
             )
-            .clip(RoundedCornerShape(BUTTON_CORNER_RADIUS.dp))
-            .background(backgroundColor)
-
             .thenIf(enabled) {
                 combinedClickable(
                     onClick = { onClick?.let { it() } },
@@ -109,6 +120,13 @@ fun StrokeButton(
     enabled: Boolean = true,
     onClick: Lambda? = null,
 ) {
+    val C = G.palette
+    val textColor = when {
+        color == Color.Unspecified -> Color.Unspecified
+        enabled -> color
+        else -> C.disabled
+    }
+
     Button(
         modifier = modifier.heightIn(min = BUTTON_H.dp),
         enabled = enabled,
@@ -122,7 +140,11 @@ fun StrokeButton(
                 icon?.let { it() }
                 label?.let {
                     Text(
-                        text = label, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        text = label,
+                        color = textColor,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -139,13 +161,15 @@ fun ToggleButton(
     onClick: Lambda,
 ) {
     val C = G.palette
+    val primary = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier.wrapContentSize()
     ) {
         Button(
             modifier = modifier,
-            borderWidth = if (enabled) 2.dp else 1.dp,
-            borderColor = if (enabled) C.textGrey else C.disabled,
+            borderWidth = if (enabled) 1.5.dp else 1.dp,
+            borderColor = if (enabled) primary else C.disabled,
+            backgroundColor = if (enabled) primary.copy(alpha = 0.14f) else Color.Unspecified,
             content = content,
             onClick = onClick
         )
@@ -193,7 +217,7 @@ fun FooterButton(
     footerIconId: Int,
     footerSize: Int,
     footerColor: Color = color,
-    footerOffset: Pair<Int, Int> = Pair(-3, -3),
+    footerOffset: Pair<Int, Int> = Pair(-4, -4),
 
     onLongClick: Lambda? = null,
     onClick: Lambda? = null,
@@ -238,7 +262,7 @@ fun LongPressButton(
         color = color,
         footerIconId = footerIconId,
         footerSize = 9,
-        footerOffset = Pair(-3, -3),
+        footerOffset = Pair(-4, -4),
         onClick = onClick,
         onLongClick = onLongClick,
     )
@@ -344,7 +368,7 @@ fun MenuButton(
                 label = label,
                 color = color,
                 modifier = modifier,
-                footerOffset = Pair(-3, -3),
+                footerOffset = Pair(-4, -4),
                 footerSize = 9,
                 footerIconId = footerIconId,
                 onClick = {

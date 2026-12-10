@@ -1,46 +1,31 @@
 package spam.blocker.ui.widgets
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Surface
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import spam.blocker.G
 import spam.blocker.ui.M
-import spam.blocker.ui.theme.White
 import spam.blocker.util.Lambda1
-import kotlin.math.min
-import kotlin.math.roundToInt
-
-// Re-implement the bottom navigation because it's not customizable
 
 const val BottomNavHeight = 56
 const val MaxBottomBarWidth = 1000
-
 
 data class TabItem(
     val route: String,
@@ -66,102 +51,86 @@ data class BottomBarViewModel(
 
 @Composable
 fun BottomBar(vm: BottomBarViewModel) {
-    val C = G.palette
-
-
-    var itemWidth by remember {
-        mutableFloatStateOf(0F)
-    }
-
-    val density = LocalDensity.current
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = M
-            .heightIn(min = BottomNavHeight.dp)
-            .fillMaxWidth()
-            .background(C.background)
-            .onGloballyPositioned {
-                val totalWidthPx = min(it.size.width, MaxBottomBarWidth).toFloat()
-
-                var totalWidthDp = with(density) {
-                    totalWidthPx
-                        .roundToInt()
-                        .toDp().value.toInt()
-                }
-                totalWidthDp = min(totalWidthDp, 800)
-                itemWidth = totalWidthDp / vm.tabItems.size.toFloat()
-            }
-    ) {
-        RowVCenter(
-            modifier = M.padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.Center
+    Column(modifier = M.fillMaxWidth()) {
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        )
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 0.dp,
+            windowInsets = WindowInsets(0, 0, 0, 0),
+            modifier = M.fillMaxWidth(),
         ) {
-            // 3 tab items
             vm.tabItems.forEach { tab ->
-                Surface( // for the round clicking ripple
-                    shape = RoundedCornerShape(30.dp),
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                        modifier = M
-                            .width(itemWidth.dp)
-                            .background(C.background)
-                            .padding(vertical = 4.dp)
-                            .clickable {
-                                val currentRoute = vm.tabItems.firstOrNull { it.isSelected.value }?.route
+                val selected = tab.isSelected.value
+                val badgeText = tab.badgeText()
 
-                                if (currentRoute == tab.route) { // reselect current tab
-                                    vm.onTabReSelected(tab.route)
-                                } else { // select new tab
-                                    currentRoute?.let {
-                                        vm.onTabLeave(it)
-                                    }
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = {
+                        val currentRoute = vm.tabItems.firstOrNull { it.isSelected.value }?.route
 
-                                    // Keep exactly one selected tab.
-                                    vm.tabItems.forEach {
-                                        it.isSelected.value = it.route == tab.route
-                                    }
-
-                                    vm.onTabSelected(tab.route)
-                                }
+                        if (currentRoute == tab.route) { // reselect current tab
+                            vm.onTabReSelected(tab.route)
+                        } else { // select new tab
+                            currentRoute?.let {
+                                vm.onTabLeave(it)
                             }
-                    ) {
-                        val badgeText = tab.badgeText()
 
+                            // Keep exactly one selected tab.
+                            vm.tabItems.forEach {
+                                it.isSelected.value = it.route == tab.route
+                            }
+
+                            vm.onTabSelected(tab.route)
+                        }
+                    },
+                    icon = {
                         BadgedBox(
                             badge = {
-                                badgeText?.let {
-                                    CompositionLocalProvider( // lock the sim number size regardless of system font scaling
-                                        LocalDensity provides Density(density = LocalDensity.current.density, fontScale = 1f)
+                                badgeText?.let { text ->
+                                    CompositionLocalProvider( // lock badge font scale regardless of system font scaling
+                                        LocalDensity provides Density(
+                                            density = LocalDensity.current.density,
+                                            fontScale = 1f,
+                                        )
                                     ) {
                                         Badge(
-                                            modifier = M.offset(x = 8.dp, y = (-2).dp),
-                                            containerColor = C.error,
-                                            contentColor = White
+                                            containerColor = MaterialTheme.colorScheme.error,
+                                            contentColor = MaterialTheme.colorScheme.onError,
                                         ) {
-                                            Text(text = badgeText)
+                                            Text(text = text)
                                         }
                                     }
                                 }
                             }
                         ) {
-                            // icon
-                            ResIcon(
-                                iconId = tab.icon,
-                                modifier = M.size(24.dp),
-                                color = if (tab.isSelected.value) C.infoBlue else C.textGrey
+                            Icon(
+                                painter = painterResource(id = tab.icon),
+                                contentDescription = tab.label,
+                                modifier = M.size(22.dp),
                             )
                         }
-
-                        // label
+                    },
+                    label = {
                         Text(
                             text = tab.label,
-                            fontSize = 12.sp,
-                            color = if (tab.isSelected.value) C.infoBlue else C.textGrey
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                    }
-                }
+                    },
+                    alwaysShowLabel = true,
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                )
             }
         }
     }

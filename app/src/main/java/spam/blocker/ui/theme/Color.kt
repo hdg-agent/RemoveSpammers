@@ -44,4 +44,14 @@ val Black2d2d2d = Color(0xff2d2d2d)
 val RaisinBlack  = Color(0xff201f25)
 val LightMagenta = Color(0xffea86ff)
 
+// RemoveSpammers Material 3 Brand & Surface Tokens
+val ShieldTealDarkPrimary = Color(0xFF36D9C4)
+val ShieldTealLightPrimary = Color(0xFF006B5F)
+val ShieldCyanAccent = Color(0xFF00B4D8)
+val ShieldEmeraldAccent = Color(0xFF00E5A0)
 
+val AmoledBackground = Color(0xFF000000)
+val AmoledContainerLow = Color(0xFF0D0E12)
+val AmoledContainer = Color(0xFF12141A)
+val AmoledContainerHigh = Color(0xFF181B22)
+val AmoledContainerHighest = Color(0xFF20242E)

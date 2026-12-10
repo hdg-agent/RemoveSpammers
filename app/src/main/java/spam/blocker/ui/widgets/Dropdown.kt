@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -17,11 +19,11 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import spam.blocker.G
 import spam.blocker.ui.M
-import spam.blocker.ui.slightDiff
 import spam.blocker.util.Lambda1
 
 // The built-in DropdownMenuItem is twice height as it should be.
@@ -48,7 +50,10 @@ class DividerItem(
 ) : IMenuItem {
     @Composable
     override fun Compose(menuExpandedState: MutableState<Boolean>) {
-        HorizontalDivider(thickness = thickness.dp, color = G.palette.disabled)
+        HorizontalDivider(
+            thickness = thickness.dp,
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
     }
 }
 
@@ -68,7 +73,8 @@ class LabelItem(
     override fun Compose(menuExpandedState: MutableState<Boolean>) {
         RowVCenterSpaced(
             space = 10,
-            modifier =  M
+            modifier = M
+                .clip(RoundedCornerShape(10.dp))
                 .combinedClickable(
                     onClick = {
                         onClick?.let {
@@ -79,12 +85,12 @@ class LabelItem(
                         }
                     },
                     onLongClick = {
-
                         onLongClick?.let {
                             it(menuExpandedState)
                         }
                     }
                 )
+                .padding(horizontal = 4.dp, vertical = 4.dp)
         ) {
             leadingIcon?.let {
                 it()
@@ -110,7 +116,7 @@ class LabelItem(
 class CheckItem(
     val state: MutableState<Boolean>,
     val label: String,
-    val trailingIcon: (@Composable ()->Unit)? = null,
+    val trailingIcon: (@Composable () -> Unit)? = null,
     val enabled: Boolean = true,
     private val onCheckChange: Lambda1<Boolean>
 ) : IMenuItem {
@@ -142,8 +148,6 @@ fun DropdownWrapper(
     modifier: Modifier = Modifier,
     content: @Composable (MutableState<Boolean>) -> Unit, // Boolean == expanded or not
 ) {
-    val C = G.palette
-
     Box {
         val expanded = remember { mutableStateOf(false) }
 
@@ -153,8 +157,11 @@ fun DropdownWrapper(
             modifier = modifier,
             expanded = expanded.value,
             onDismissRequest = { expanded.value = false },
-            containerColor = C.background,
-            border = BorderStroke(1.dp, C.background.slightDiff())
+            shape = RoundedCornerShape(16.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 4.dp,
+            shadowElevation = 6.dp,
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             if (expanded.value) {
                 DropdownMenuItems(
@@ -174,15 +181,15 @@ fun DropdownMenuItems(
     val scrollState = rememberScrollState()
 
     ColumnSpaced(
-        space = 16,
+        space = 10,
         modifier = M
             .heightIn(max = 500.dp) // Important for it to not crash (scroll unbounded issue)
-        .verticalScroll(scrollState)
-        .simpleVerticalScrollbar(
-            scrollState,
-            offsetX = -8,
-            persistent = true
-        ),
+            .verticalScroll(scrollState)
+            .simpleVerticalScrollbar(
+                scrollState,
+                offsetX = -8,
+                persistent = true
+            ),
     ) {
         items.forEach { item ->
             RowVCenter(
