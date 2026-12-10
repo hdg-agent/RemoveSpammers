@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="100dp"
+    android:viewportWidth="200"
+    android:viewportHeight="100">
+    <!-- Outer card -->
+    <path
+        android:fillColor="#111C2D"
+        android:pathData="M24,8 H176 A16,16 0 0 1 192,24 V76 A16,16 0 0 1 176,92 H24 A16,16 0 0 1 8,76 V24 A16,16 0 0 1 24,8 Z"
+        android:strokeColor="#223552"
+        android:strokeWidth="1.5" />
+    <!-- Shield container -->
+    <path
+        android:fillColor="#0E3B43"
+        android:pathData="M30,30 H48 A10,10 0 0 1 58,40 V60 A10,10 0 0 1 48,70 H30 A10,10 0 0 1 20,60 V40 A10,10 0 0 1 30,30 Z" />
+    <!-- Shield emblem -->
+    <path
+        android:fillColor="#00E5A0"
+        android:pathData="M39,38 L48,41.5 V49 C48,54.5 44.1,59.5 39,61 C33.9,59.5 30,54.5 30,49 V41.5 Z" />
+    <!-- Status title bar -->
+    <path
+        android:fillColor="#E6EEF8"
+        android:pathData="M71,38 H122 A3,3 0 0 1 125,41 V43 A3,3 0 0 1 122,46 H71 A3,3 0 0 1 68,43 V41 A3,3 0 0 1 71,38 Z" />
+    <!-- Blocked today bar -->
+    <path
+        android:fillColor="#8DA3BF"
+        android:pathData="M71,54 H108 A2.5,2.5 0 0 1 110.5,56.5 V57.5 A2.5,2.5 0 0 1 108,60 H71 A2.5,2.5 0 0 1 68.5,57.5 V56.5 A2.5,2.5 0 0 1 71,54 Z" />
+    <!-- Toggle pill track -->
+    <path
+        android:fillColor="#00E5A0"
+        android:pathData="M148,37 H168 A13,13 0 0 1 181,50 V50 A13,13 0 0 1 168,63 H148 A13,13 0 0 1 135,50 V50 A13,13 0 0 1 148,37 Z" />
+    <!-- Toggle pill thumb -->
+    <path
+        android:fillColor="#0B1526"
+        android:pathData="M168,41 A9,9 0 1 1 167.9,41 Z" />
+</vector>
