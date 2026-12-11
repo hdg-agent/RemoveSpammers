@@ -63,12 +63,13 @@
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.SpamBlocker" >
+        android:theme="@style/Theme.RemoveSpammers" >
 
         <activity
             android:name=".ui.main.MainActivity"
+            android:theme="@style/Theme.RemoveSpammers.Splash"
             android:windowSoftInputMode="adjustResize"
             android:exported="true">
             <intent-filter>
@@ -97,6 +98,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="spamblocker" android:host="auth" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="removespammers" android:host="auth" />
             </intent-filter>
         </activity>
 
@@ -181,6 +188,42 @@
         <receiver
             android:name=".service.NotificationRepeatReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name="spam.blocker.widget.ProtectionToggleWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_toggle_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_toggle_info" />
+        </receiver>
+
+        <receiver
+            android:name="spam.blocker.widget.StatsSummaryWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_stats_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_stats_info" />
+        </receiver>
+
+        <receiver
+            android:name="spam.blocker.widget.RecentBlockedWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_recent_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_recent_info" />
+        </receiver>
     </application>
 
     <!-- for `pm.getPackagesHoldingPermissions` to include non-system packages -->

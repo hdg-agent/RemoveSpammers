@@ -5,9 +5,13 @@ import spam.blocker.db.Notification.CHANNEL_LOW
 object Def {
 
     // tabs route
+    const val DASHBOARD_TAB_ROUTE = "dashboard"
     const val CALL_TAB_ROUTE = "call"
     const val SMS_TAB_ROUTE = "sms"
     const val SETTING_TAB_ROUTE = "setting"
+
+    // widget / deep link intent extras
+    const val EXTRA_OPEN_TAB = "open_tab"
 
     // for block mode: answer + hang-up
     const val DEFAULT_HANG_UP_DELAY = 1 // second

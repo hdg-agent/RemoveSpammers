@@ -20,6 +20,7 @@ import android.content.IntentFilter
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import spam.blocker.util.spf
+import spam.blocker.widget.WidgetUpdater
 
 class App : Application() {
     override fun onCreate() {
@@ -30,6 +31,7 @@ class App : Application() {
         listenToConfigImport()
         listenToNewCallSMS()
         listenToHistoryCleanup()
+        listenToRuleAndDbUpdates()
 
         // Initialize permissions
         Permission.init(this) // ~10ms
@@ -108,6 +110,8 @@ class App : Application() {
 
             // Clear PushAlert cache
             resetPushAlertCache()
+
+            WidgetUpdater.refreshAll(this)
         }
     }
 
@@ -118,12 +122,14 @@ class App : Application() {
             if (G.callVM.isVisible(ctx, record!!))
                 if (G.callVM.records.firstOrNull()?.id != record.id) // ugly workaround to prevent double inserting
                     G.callVM.records.add(0, record)
+            WidgetUpdater.refreshAll(ctx)
         }
         Events.onNewSMS.listen { recordId ->
             val record = SmsTable().findById(this, recordId as Long)
             if (G.smsVM.isVisible(ctx, record!!))
                 if (G.smsVM.records.firstOrNull()?.id != record.id) // ugly workaround to prevent double inserting
                     G.smsVM.records.add(0, record)
+            WidgetUpdater.refreshAll(ctx)
         }
     }
 
@@ -131,6 +137,16 @@ class App : Application() {
         Events.historyUpdated.listen {
             G.callVM.reload(this)
             G.smsVM.reload(this)
+            WidgetUpdater.refreshAll(this)
+        }
+    }
+
+    private fun listenToRuleAndDbUpdates() {
+        Events.spamDbUpdated.listen {
+            WidgetUpdater.refreshAll(this)
+        }
+        Events.regexRuleUpdated.listen {
+            WidgetUpdater.refreshAll(this)
         }
     }
 }
