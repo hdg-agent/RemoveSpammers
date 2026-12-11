@@ -36,12 +36,9 @@ import spam.blocker.ui.widgets.Section
 import spam.blocker.ui.widgets.Str
 import spam.blocker.ui.widgets.StrokeButton
 import spam.blocker.ui.widgets.SwitchBox
-import spam.blocker.util.Permission
-import spam.blocker.util.PermissionWrapper
 import spam.blocker.util.Util
 import spam.blocker.util.Util.isDefaultSmsAppNotificationEnabled
 import spam.blocker.util.spf
-import spam.blocker.widget.WidgetUpdater
 
 @Composable
 fun GloballyEnabledSummaryIcons(
@@ -87,14 +84,8 @@ fun GloballyEnabled() {
         collapsed = !collapsed
         spfGlobal.isCollapsed = collapsed
     }
-    fun checkMmsState(): Boolean {
-        return G.smsEnabled.value
-                && spfGlobal.isMmsEnabled
-                && Permission.receiveMMS.isGranted
-                && Permission.readSMS.isGranted
-    }
 
-    var mmsEnabled by remember { mutableStateOf(checkMmsState()) }
+    var mmsEnabled by remember { mutableStateOf(ScreeningToggleController.isMmsEffectivelyEnabled(ctx)) }
 
     val doubleSmsWarningTrigger = remember { mutableStateOf(false) }
 
@@ -120,6 +111,7 @@ fun GloballyEnabled() {
     // Show warnings `onResume`
     // - double sms notification
     LifecycleResumeEffect(G.smsEnabled.value) {
+        mmsEnabled = ScreeningToggleController.isMmsEffectivelyEnabled(ctx)
         if (G.smsEnabled.value) {
             if (Build.VERSION.SDK_INT >= Def.ANDROID_13) {
                 if (isDefaultSmsAppNotificationEnabled(ctx) && spfGlobal.isGloballyEnabled && spfGlobal.isSmsEnabled) {
@@ -163,8 +155,7 @@ fun GloballyEnabled() {
                         }
                     }
                     SwitchBox(G.globallyEnabled.value) { enabled ->
-                        spfGlobal.isGloballyEnabled = enabled
-                        G.globallyEnabled.value = enabled
+                        ScreeningToggleController.setGlobalEnabled(ctx, enabled)
                         if (enabled) {
                             if (!G.callEnabled.value && !G.smsEnabled.value) {
                                 expand()
@@ -172,7 +163,6 @@ fun GloballyEnabled() {
                         } else {
                             collapse()
                         }
-                        WidgetUpdater.refreshAll(ctx)
                     }
                 }
             )
@@ -182,24 +172,7 @@ fun GloballyEnabled() {
                         labelId = R.string.call,
                     ) {
                         SwitchBox(checked = G.callEnabled.value, onCheckedChange = { isTurningOn ->
-                            if (isTurningOn) {
-                                G.permissionChain.ask(
-                                    ctx,
-                                    listOf(
-                                        PermissionWrapper(Permission.callScreening),
-                                    )
-                                ) { granted ->
-                                    if (granted) {
-                                        spfGlobal.isCallEnabled = true
-                                        G.callEnabled.value = true
-                                        WidgetUpdater.refreshAll(ctx)
-                                    }
-                                }
-                            } else {
-                                spfGlobal.isCallEnabled = false
-                                G.callEnabled.value = false
-                                WidgetUpdater.refreshAll(ctx)
-                            }
+                            ScreeningToggleController.toggleCall(ctx, isTurningOn)
                         })
                     }
 
@@ -208,25 +181,8 @@ fun GloballyEnabled() {
                         helpTooltip = Str(R.string.help_enable_for_sms).format(Str(R.string.warning_double_sms))
                     ) {
                         SwitchBox(checked = G.smsEnabled.value, onCheckedChange = { isTurningOn ->
-                            if (isTurningOn) {
-                                G.permissionChain.ask(
-                                    ctx,
-                                    listOf(
-                                        PermissionWrapper(Permission.receiveSMS),
-                                        // isOptional because some might prefer "Optimized" than "Unrestricted"
-                                        PermissionWrapper(Permission.batteryUnRestricted, isOptional = true),
-                                    )
-                                ) { granted ->
-                                    if (granted) {
-                                        spfGlobal.isSmsEnabled = true
-                                        G.smsEnabled.value = true
-                                        WidgetUpdater.refreshAll(ctx)
-                                    }
-                                }
-                            } else {
-                                spfGlobal.isSmsEnabled = false
-                                G.smsEnabled.value = false
-                                WidgetUpdater.refreshAll(ctx)
+                            ScreeningToggleController.toggleSms(ctx, isTurningOn) {
+                                mmsEnabled = ScreeningToggleController.isMmsEffectivelyEnabled(ctx)
                             }
                         })
                     }
@@ -237,70 +193,51 @@ fun GloballyEnabled() {
                             helpTooltip = Str(R.string.help_enable_for_mms),
                         ) {
                             SwitchBox(checked = mmsEnabled, onCheckedChange = { isTurningOn ->
-                                if (isTurningOn) {
-                                    G.permissionChain.ask(
-                                        ctx,
-                                        listOf(
-                                            PermissionWrapper(Permission.receiveMMS),
-                                            PermissionWrapper(Permission.readSMS),
-                                            PermissionWrapper(Permission.batteryUnRestricted, isOptional = true),
-                                        )
-                                    ) { granted ->
-                                        if (granted) {
-                                            spfGlobal.isMmsEnabled = true
-                                            mmsEnabled = checkMmsState()
-                                            WidgetUpdater.refreshAll(ctx)
-                                        }
-                                    }
-                                } else {
-                                    spfGlobal.isMmsEnabled = false
-                                    mmsEnabled = checkMmsState()
-                                    WidgetUpdater.refreshAll(ctx)
+                                ScreeningToggleController.toggleMms(ctx, isTurningOn) {
+                                    mmsEnabled = ScreeningToggleController.isMmsEffectivelyEnabled(ctx)
                                 }
                             })
                         }
                     }
-
                     SettingRow(
-                        modifier = M
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
+                        modifier = M.fillMaxWidth()
                     ) {
-                        Column(
+                        RowVCenterSpaced(
+                            space = 4,
                             modifier = M.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            RowVCenterSpaced(4) {
+                            Column(
+                                modifier = M.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
                                 SettingLabel(
                                     labelId = R.string.rcs,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                BalloonQuestionMark(Str(R.string.help_rcs_message))
+                                Text(
+                                    text = Str(R.string.rcs_unavailable_note),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                                )
                             }
-                            Text(
-                                text = Str(R.string.rcs_unavailable_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            BalloonQuestionMark(Str(R.string.help_rcs_message))
                         }
                     }
                 }
             }
         }
     }
-
 }
 
 @Composable
 fun GloballyEnabledSummary() {
     val ctx = LocalContext.current
     val C = G.palette
-    val spf = spf.Global(ctx)
     G.globallyEnabled
     G.callEnabled
     G.smsEnabled
 
-    val mmsEnabled = spf.isMmsEnabled
+    val mmsEnabled = ScreeningToggleController.isMmsEffectivelyEnabled(ctx)
     if (G.globallyEnabled.value) {
         RowVCenterSpaced(4) {
             GreenDot()
