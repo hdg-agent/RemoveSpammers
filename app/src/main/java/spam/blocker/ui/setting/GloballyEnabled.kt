@@ -4,9 +4,12 @@ import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,8 +24,8 @@ import spam.blocker.R
 import spam.blocker.def.Def
 import spam.blocker.ui.M
 import spam.blocker.ui.widgets.AnimatedVisibleV
+import spam.blocker.ui.widgets.BalloonQuestionMark
 import spam.blocker.ui.widgets.Button
-import spam.blocker.ui.widgets.ColumnSpaced
 import spam.blocker.ui.widgets.GreenDot
 import spam.blocker.ui.widgets.HtmlText
 import spam.blocker.ui.widgets.PopupDialog
@@ -38,6 +41,7 @@ import spam.blocker.util.PermissionWrapper
 import spam.blocker.util.Util
 import spam.blocker.util.Util.isDefaultSmsAppNotificationEnabled
 import spam.blocker.util.spf
+import spam.blocker.widget.WidgetUpdater
 
 @Composable
 fun GloballyEnabledSummaryIcons(
@@ -130,6 +134,7 @@ fun GloballyEnabled() {
 
     Section(
         title = Str(R.string.screening),
+        iconId = R.drawable.ic_tile,
         horizontalPadding = 8,
         isCollapsed = remember { mutableStateOf(spfSections.isScreeningSectionCollapsed) },
         onToggle = {
@@ -167,10 +172,11 @@ fun GloballyEnabled() {
                         } else {
                             collapse()
                         }
+                        WidgetUpdater.refreshAll(ctx)
                     }
                 }
             )
-            AnimatedVisibleV (!collapsed) {
+            AnimatedVisibleV(!collapsed) {
                 Column(modifier = M.padding(start = 16.dp)) {
                     LabeledRow(
                         labelId = R.string.call,
@@ -186,11 +192,13 @@ fun GloballyEnabled() {
                                     if (granted) {
                                         spfGlobal.isCallEnabled = true
                                         G.callEnabled.value = true
+                                        WidgetUpdater.refreshAll(ctx)
                                     }
                                 }
                             } else {
                                 spfGlobal.isCallEnabled = false
                                 G.callEnabled.value = false
+                                WidgetUpdater.refreshAll(ctx)
                             }
                         })
                     }
@@ -212,11 +220,13 @@ fun GloballyEnabled() {
                                     if (granted) {
                                         spfGlobal.isSmsEnabled = true
                                         G.smsEnabled.value = true
+                                        WidgetUpdater.refreshAll(ctx)
                                     }
                                 }
                             } else {
                                 spfGlobal.isSmsEnabled = false
                                 G.smsEnabled.value = false
+                                WidgetUpdater.refreshAll(ctx)
                             }
                         })
                     }
@@ -239,20 +249,41 @@ fun GloballyEnabled() {
                                         if (granted) {
                                             spfGlobal.isMmsEnabled = true
                                             mmsEnabled = checkMmsState()
+                                            WidgetUpdater.refreshAll(ctx)
                                         }
                                     }
                                 } else {
                                     spfGlobal.isMmsEnabled = false
                                     mmsEnabled = checkMmsState()
+                                    WidgetUpdater.refreshAll(ctx)
                                 }
                             })
                         }
                     }
-                    LabeledRow(
-                        labelId = R.string.rcs,
-                        helpTooltip = Str(R.string.help_rcs_message),
-                        color = C.disabled,
-                    ) {}
+
+                    SettingRow(
+                        modifier = M
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                    ) {
+                        Column(
+                            modifier = M.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            RowVCenterSpaced(4) {
+                                SettingLabel(
+                                    labelId = R.string.rcs,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                BalloonQuestionMark(Str(R.string.help_rcs_message))
+                            }
+                            Text(
+                                text = Str(R.string.rcs_unavailable_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -269,7 +300,7 @@ fun GloballyEnabledSummary() {
     G.callEnabled
     G.smsEnabled
 
-    val mmsEnabled = remember { spf.isMmsEnabled }
+    val mmsEnabled = spf.isMmsEnabled
     if (G.globallyEnabled.value) {
         RowVCenterSpaced(4) {
             GreenDot()
