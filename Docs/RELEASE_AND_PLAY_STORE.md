@@ -69,7 +69,8 @@ Once added, pushing to `master` with a new `versionName` (or pushing tag `vX.Y.Z
    - `RemoveSpammers-v<versionName>-fdroid-release.apk` (`com.hdg.removespammers`)
    - `RemoveSpammers-v<versionName>-googleplay-release.aab` (`com.hdg.removespammers.play`)
 4. Enforce [`scripts/verify_release_artifacts.sh`](../scripts/verify_release_artifacts.sh) (`--require-release --require-signed`).
-5. Create Git tag `v<versionName>` and publish the GitHub Release with `SHA256SUMS.txt`.
+5. Upload the signed Play Store `.aab` + `SHA256SUMS-playstore.txt` as a **1-day** GitHub Actions workflow artifact on the Release run (keeping it off public GitHub Releases while within GitHub Free limits).
+6. Create Git tag `v<versionName>` and publish the public GitHub Release with `RemoveSpammers-v<versionName>-fdroid-release.apk` and `SHA256SUMS.txt`.
 
 ---
 

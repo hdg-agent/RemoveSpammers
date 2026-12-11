@@ -98,7 +98,7 @@ Product flavors:
 
 ### Versioning (`0.X.Y` & `YYYYMMDD`), Signed Releases & Free-Tier CI
 - **Zero-MB Green CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`upstream-watch.yml`](.github/workflows/upstream-watch.yml))**: Verifies R8 release builds, Play `.aab`, unit tests, lint, and zero-network invariants on every PR and `master` push; writes summaries to `$GITHUB_STEP_SUMMARY`; stores **0 MB** on green runs and retains failure reports for **3 days**.
-- **Signed-Only Automated Releases ([`.github/workflows/release.yml`](.github/workflows/release.yml))**: Requires signing secrets (`ANDROID_SIGNING_KEY`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) — never falls back to debug APKs. Outputs signed `RemoveSpammers-vX.Y.Z-fdroid-release.apk`, signed `RemoveSpammers-vX.Y.Z-googleplay-release.aab`, and `SHA256SUMS.txt`. See [Docs/RELEASE_AND_PLAY_STORE.md](Docs/RELEASE_AND_PLAY_STORE.md).
+- **Signed-Only Automated Releases ([`.github/workflows/release.yml`](.github/workflows/release.yml))**: Requires signing secrets (`ANDROID_SIGNING_KEY`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) — never falls back to debug APKs. Publishes signed `RemoveSpammers-vX.Y.Z-fdroid-release.apk` + `SHA256SUMS.txt` on the public GitHub Release, and saves the signed `RemoveSpammers-vX.Y.Z-googleplay-release.aab` as a **1-day** Actions artifact on the Release run. See [Docs/RELEASE_AND_PLAY_STORE.md](Docs/RELEASE_AND_PLAY_STORE.md).
 - **Bump Version**:
   ```bash
   ./scripts/bump_version.sh patch   # Updates versionName (0.X.Y) and sets versionCode (UTC YYYYMMDD)

@@ -149,7 +149,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
-          mkdir -p dist
+          mkdir -p dist/public dist/playstore
 
           KEYSTORE_PATH="$(pwd)/../keystore.jks"
           printf '%s' "$ENCODED_KEYSTORE" | tr -d '[:space:]' | base64 -d > "$KEYSTORE_PATH"
@@ -157,8 +157,8 @@ jobs:
 
           ./gradlew :app:assembleFdroidRelease :app:bundleGoogleplayRelease --stacktrace
 
-          APK_OUT="dist/RemoveSpammers-${TAG}-fdroid-release.apk"
-          AAB_OUT="dist/RemoveSpammers-${TAG}-googleplay-release.aab"
+          APK_OUT="dist/public/RemoveSpammers-${TAG}-fdroid-release.apk"
+          AAB_OUT="dist/playstore/RemoveSpammers-${TAG}-googleplay-release.aab"
           cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk "$APK_OUT"
           cp app/build/outputs/bundle/googleplayRelease/app-googleplay-release.aab "$AAB_OUT"
 
@@ -170,7 +170,8 @@ jobs:
             --require-release \
             --require-signed
 
-          (cd dist && sha256sum ./*.apk ./*.aab > SHA256SUMS.txt)
+          (cd dist/public && sha256sum ./*.apk > SHA256SUMS.txt)
+          (cd dist/playstore && sha256sum ./*.aab > SHA256SUMS-playstore.txt)
 
           echo "apk_file=$(basename "$APK_OUT")" >> "$GITHUB_OUTPUT"
           echo "aab_file=$(basename "$AAB_OUT")" >> "$GITHUB_OUTPUT"
@@ -178,6 +179,15 @@ jobs:
       - name: Clean temporary keystore
         if: always()
         run: rm -f ../keystore.jks
+
+      - name: Upload signed Play Store AAB (1-day Actions artifact)
+        if: steps.meta.outputs.should_release == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: removespammers-${{ steps.meta.outputs.tag }}-googleplay-release-aab
+          path: dist/playstore/
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Create and push git tag if missing
         if: steps.meta.outputs.should_release == 'true' && steps.meta.outputs.tag_exists == 'false'
@@ -205,21 +215,20 @@ jobs:
             echo "- **Version**: \`${VERSION_NAME}\` (\`versionCode ${VERSION_CODE}\`)"
             echo "- **Target API**: Android 16 (API 36+)"
             echo "- **Network Policy**: 100% offline (zero network/Wi-Fi permissions)"
-            echo "- **Signed Release APK (F-Droid / Direct)**: \`${APK_FILE}\`"
-            echo "- **Signed Play Store Bundle (AAB)**: \`${AAB_FILE}\`"
+            echo "- **Signed Release APK**: \`${APK_FILE}\`"
             echo "- **Checksums**: \`SHA256SUMS.txt\`"
             echo ""
             echo "_Forked from [aj3423/SpamBlocker](https://github.com/aj3423/SpamBlocker) under the MIT License._"
           } > release-notes.md
 
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --repo "${{ github.repository }}" --clobber
+            gh release upload "$TAG" dist/public/* --repo "${{ github.repository }}" --clobber
           else
             PRERELEASE_FLAG=""
             if [ "${{ steps.meta.outputs.is_prerelease }}" = "true" ]; then
               PRERELEASE_FLAG="--prerelease"
             fi
-            gh release create "$TAG" dist/* \
+            gh release create "$TAG" dist/public/* \
               --repo "${{ github.repository }}" \
               --title "RemoveSpammers ${TAG}" \
               --notes-file release-notes.md \
@@ -229,7 +238,7 @@ jobs:
 
           {
             echo "### Published Signed Release ${TAG}"
-            echo "- **APK**: \`${APK_FILE}\`"
-            echo "- **AAB**: \`${AAB_FILE}\`"
+            echo "- **Public GitHub Release**: \`${APK_FILE}\` + \`SHA256SUMS.txt\`"
+            echo "- **Play Store AAB (1-day Actions Artifact)**: \`${AAB_FILE}\` + \`SHA256SUMS-playstore.txt\`"
             echo "- **Checks**: Zero network permissions, API 36+, V2/V3 & JAR signatures verified."
           } >> "$GITHUB_STEP_SUMMARY"
