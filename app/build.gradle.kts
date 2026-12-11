@@ -97,6 +97,10 @@ android {
             excludes += "**/liblitertlm_jni.so"
         }
     }
+
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 tasks.configureEach {
