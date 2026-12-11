@@ -4,7 +4,8 @@ import android.content.Context
 import spam.blocker.R
 import spam.blocker.db.CallTable
 import spam.blocker.db.ContentRegexTable
-import spam.blocker.db.HistoryRecord
+import spam.blocker.db.Db
+import spam.blocker.db.HistorySummaryRow
 import spam.blocker.db.NumberRegexTable
 import spam.blocker.db.SmsTable
 import spam.blocker.db.SpamTable
@@ -15,6 +16,7 @@ import spam.blocker.domain.ScreeningEvent
 import spam.blocker.domain.StatsCalculator
 import spam.blocker.service.checker.parseCheckResultFromDb
 import spam.blocker.util.spf
+import spam.blocker.widget.WidgetUpdater
 
 data class ProtectionSnapshot(
     val isGloballyEnabled: Boolean,
@@ -27,37 +29,125 @@ data class ProtectionSnapshot(
 )
 
 object StatsRepository {
+    private const val CACHE_TTL_MS = 500L
+
+    private data class CachedSnapshot(
+        val version: Long,
+        val loadedAtMs: Long,
+        val recentLimit: Int,
+        val snapshot: ProtectionSnapshot,
+    )
+
+    private val cacheLock = Any()
+
+    @Volatile
+    private var cachedSnapshot: CachedSnapshot? = null
+
+    fun invalidateCache() {
+        synchronized(cacheLock) {
+            cachedSnapshot = null
+        }
+    }
+
     fun loadSnapshot(ctx: Context, recentLimit: Int = 6): ProtectionSnapshot {
+        val safeRecentLimit = recentLimit.coerceAtLeast(0)
+        val version = WidgetUpdater.snapshotVersion.value
+        val nowMs = System.currentTimeMillis()
+
+        val cached = cachedSnapshot
+        if (cached != null &&
+            cached.version == version &&
+            nowMs - cached.loadedAtMs <= CACHE_TTL_MS &&
+            cached.recentLimit >= safeRecentLimit
+        ) {
+            return if (cached.recentLimit == safeRecentLimit) {
+                cached.snapshot
+            } else {
+                cached.snapshot.copy(
+                    stats = cached.snapshot.stats.copy(
+                        recentBlocked = cached.snapshot.stats.recentBlocked.take(safeRecentLimit)
+                    )
+                )
+            }
+        }
+
+        val fresh = querySnapshot(ctx, nowMs, safeRecentLimit)
+        synchronized(cacheLock) {
+            cachedSnapshot = CachedSnapshot(
+                version = WidgetUpdater.snapshotVersion.value,
+                loadedAtMs = nowMs,
+                recentLimit = safeRecentLimit,
+                snapshot = fresh,
+            )
+        }
+        return fresh
+    }
+
+    private fun querySnapshot(
+        ctx: Context,
+        nowMs: Long,
+        recentLimit: Int,
+    ): ProtectionSnapshot {
         val globalPrefs = spf.Global(ctx)
-        val callRecords = runCatching { CallTable().listRecords(ctx) }.getOrDefault(emptyList())
-        val smsRecords = runCatching { SmsTable().listRecords(ctx) }.getOrDefault(emptyList())
+        val callTable = CallTable()
+        val smsTable = SmsTable()
+        val sinceMs = StatsCalculator.windowStartMillis(nowMs)
 
-        val rawRecordByKey = HashMap<Pair<EventChannel, Long>, HistoryRecord>(
-            callRecords.size + smsRecords.size
-        )
+        val callWindowRows = runCatching {
+            callTable.listSummarySince(ctx, sinceMs)
+        }.getOrDefault(emptyList())
+        val smsWindowRows = runCatching {
+            smsTable.listSummarySince(ctx, sinceMs)
+        }.getOrDefault(emptyList())
 
-        val events = ArrayList<ScreeningEvent>(callRecords.size + smsRecords.size)
-        for (record in callRecords) {
-            if (!record.isTest && record.isBlocked()) {
-                rawRecordByKey[EventChannel.CALL to record.id] = record
-            }
-            events.add(record.toScreeningEvent(EventChannel.CALL))
+        val windowEvents = ArrayList<ScreeningEvent>(callWindowRows.size + smsWindowRows.size)
+        for (row in callWindowRows) {
+            windowEvents.add(row.toScreeningEvent(EventChannel.CALL))
         }
-        for (record in smsRecords) {
-            if (!record.isTest && record.isBlocked()) {
-                rawRecordByKey[EventChannel.SMS to record.id] = record
-            }
-            events.add(record.toScreeningEvent(EventChannel.SMS))
+        for (row in smsWindowRows) {
+            windowEvents.add(row.toScreeningEvent(EventChannel.SMS))
         }
 
-        val rawStats = StatsCalculator.compute(
-            events = events,
-            nowMs = System.currentTimeMillis(),
+        val blockedAllTime = runCatching {
+            callTable.countBlockedNonTest(ctx) + smsTable.countBlockedNonTest(ctx)
+        }.getOrDefault(0)
+
+        val rawByKey: MutableMap<Pair<EventChannel, Long>, HistorySummaryRow>
+        val recentCandidates: List<ScreeningEvent>
+        if (recentLimit > 0) {
+            val recentCalls = runCatching {
+                callTable.listRecentBlockedSummary(ctx, recentLimit)
+            }.getOrDefault(emptyList())
+            val recentSms = runCatching {
+                smsTable.listRecentBlockedSummary(ctx, recentLimit)
+            }.getOrDefault(emptyList())
+
+            rawByKey = HashMap(recentCalls.size + recentSms.size)
+            recentCandidates = ArrayList<ScreeningEvent>(recentCalls.size + recentSms.size).apply {
+                for (row in recentCalls) {
+                    rawByKey[EventChannel.CALL to row.id] = row
+                    add(row.toScreeningEvent(EventChannel.CALL))
+                }
+                for (row in recentSms) {
+                    rawByKey[EventChannel.SMS to row.id] = row
+                    add(row.toScreeningEvent(EventChannel.SMS))
+                }
+            }
+        } else {
+            rawByKey = mutableMapOf()
+            recentCandidates = emptyList()
+        }
+
+        val rawStats = StatsCalculator.computeWindowed(
+            windowEvents = windowEvents,
+            recentBlockedCandidates = recentCandidates,
+            blockedAllTime = blockedAllTime,
+            nowMs = nowMs,
             recentLimit = recentLimit,
         )
 
         val resolvedRecent = rawStats.recentBlocked.map { event ->
-            val raw = rawRecordByKey[event.channel to event.id]
+            val raw = rawByKey[event.channel to event.id]
             val friendlyReason = if (raw != null) {
                 resolveReasonLabel(ctx, raw)
             } else {
@@ -67,10 +157,18 @@ object StatsRepository {
         }
 
         val activeNumberRules = runCatching {
-            NumberRegexTable().listAll(ctx).count { it.isForCall() || it.isForSms() }
+            NumberRegexTable().count(
+                ctx,
+                whereClause = "(${Db.COLUMN_FLAGS} & ?) != 0",
+                args = arrayOf((Def.FLAG_FOR_CALL or Def.FLAG_FOR_SMS).toString()),
+            )
         }.getOrDefault(0)
         val activeContentRules = runCatching {
-            ContentRegexTable().listAll(ctx).count { it.isForSms() }
+            ContentRegexTable().count(
+                ctx,
+                whereClause = "(${Db.COLUMN_FLAGS} & ?) != 0",
+                args = arrayOf(Def.FLAG_FOR_SMS.toString()),
+            )
         }.getOrDefault(0)
         val spamDbCount = runCatching { SpamTable.count(ctx) }.getOrDefault(0)
 
@@ -85,31 +183,31 @@ object StatsRepository {
         )
     }
 
-    private fun HistoryRecord.toScreeningEvent(channel: EventChannel): ScreeningEvent {
+    private fun HistorySummaryRow.toScreeningEvent(channel: EventChannel): ScreeningEvent {
         return ScreeningEvent(
             id = id,
             channel = channel,
             peer = peer,
             cnap = cnap,
             timestampMs = time,
-            isBlocked = isBlocked(),
+            isBlocked = Def.isBlocked(result),
             reason = reason,
-            isTest = isTest,
+            isTest = false,
         )
     }
 
-    private fun resolveReasonLabel(ctx: Context, record: HistoryRecord): String {
+    private fun resolveReasonLabel(ctx: Context, row: HistorySummaryRow): String {
         val parsed = runCatching {
-            parseCheckResultFromDb(ctx, record.result, record.reason).resultReasonStr(ctx)
+            parseCheckResultFromDb(ctx, row.result, row.reason).resultReasonStr(ctx)
         }.getOrNull()
         if (!parsed.isNullOrBlank()) {
             return parsed
         }
-        return fallbackReasonLabel(ctx, record)
+        return fallbackReasonLabel(ctx, row)
     }
 
-    private fun fallbackReasonLabel(ctx: Context, record: HistoryRecord): String {
-        val resId = when (record.result) {
+    private fun fallbackReasonLabel(ctx: Context, row: HistorySummaryRow): String {
+        val resId = when (row.result) {
             Def.RESULT_BLOCKED_BY_NUMBER_REGEX,
             Def.RESULT_ALLOWED_BY_NUMBER_REGEX -> R.string.regex_pattern
 
@@ -167,7 +265,7 @@ object StatsRepository {
         return if (resId != null) {
             ctx.getString(resId)
         } else {
-            record.reason.trim()
+            row.reason.trim()
         }
     }
 }

@@ -2,12 +2,6 @@ package spam.blocker.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -21,12 +15,10 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
-import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -39,17 +31,12 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import androidx.glance.semantics.contentDescription
-import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import spam.blocker.R
 import spam.blocker.data.ProtectionSnapshot
-import spam.blocker.data.StatsRepository
 import spam.blocker.def.Def
 import spam.blocker.domain.EventChannel
 
@@ -61,26 +48,8 @@ class RecentBlockedWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Single
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val initialVersion = WidgetUpdater.snapshotVersion.value
-        val initialSnapshot = withContext(Dispatchers.IO) {
-            StatsRepository.loadSnapshot(context, recentLimit = MAX_RECENT_ITEMS)
-        }
-
-        provideContent {
-            val version by WidgetUpdater.snapshotVersion.collectAsState()
-            var loadedVersion by remember { mutableLongStateOf(initialVersion) }
-            val snapshot by produceState(initialValue = initialSnapshot, key1 = version) {
-                if (version != loadedVersion) {
-                    value = withContext(Dispatchers.IO) {
-                        StatsRepository.loadSnapshot(context, recentLimit = MAX_RECENT_ITEMS)
-                    }
-                    loadedVersion = version
-                }
-            }
-
-            GlanceTheme {
-                RecentBlockedContent(snapshot = snapshot)
-            }
+        provideSnapshotGlance(context = context, recentLimit = MAX_RECENT_ITEMS) { snapshot ->
+            RecentBlockedContent(snapshot = snapshot)
         }
     }
 
@@ -117,20 +86,13 @@ private fun RecentBlockedContent(snapshot: ProtectionSnapshot) {
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = GlanceModifier
-                    .size(28.dp)
-                    .cornerRadius(9.dp)
-                    .background(GlanceTheme.colors.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    provider = ImageProvider(R.drawable.ic_tile),
-                    contentDescription = context.getString(R.string.app_name),
-                    modifier = GlanceModifier.size(16.dp),
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimaryContainer),
-                )
-            }
+            WidgetShieldBadge(
+                enabled = true,
+                boxSize = 28.dp,
+                iconSize = 16.dp,
+                cornerRadius = 9.dp,
+                contentDescription = context.getString(R.string.app_name),
+            )
 
             Spacer(modifier = GlanceModifier.width(8.dp))
 
@@ -167,45 +129,16 @@ private fun RecentBlockedContent(snapshot: ProtectionSnapshot) {
 
             Spacer(modifier = GlanceModifier.width(6.dp))
 
-            Row(
-                modifier = GlanceModifier
-                    .width(42.dp)
-                    .height(24.dp)
-                    .cornerRadius(12.dp)
-                    .background(
-                        if (enabled) {
-                            GlanceTheme.colors.primary
-                        } else {
-                            GlanceTheme.colors.surfaceVariant
-                        }
-                    )
-                    .semantics {
-                        contentDescription = context.getString(
-                            if (enabled) R.string.protection_active else R.string.protection_paused
-                        )
-                    }
-                    .clickable(actionRunCallback<ToggleProtectionAction>())
-                    .padding(horizontal = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (enabled) {
-                    Spacer(modifier = GlanceModifier.defaultWeight())
-                    Box(
-                        modifier = GlanceModifier
-                            .size(18.dp)
-                            .cornerRadius(9.dp)
-                            .background(GlanceTheme.colors.onPrimary),
-                    ) {}
-                } else {
-                    Box(
-                        modifier = GlanceModifier
-                            .size(18.dp)
-                            .cornerRadius(9.dp)
-                            .background(GlanceTheme.colors.outline),
-                    ) {}
-                    Spacer(modifier = GlanceModifier.defaultWeight())
-                }
-            }
+            WidgetToggleSwitch(
+                enabled = enabled,
+                width = 42.dp,
+                height = 24.dp,
+                thumbSize = 18.dp,
+                horizontalPadding = 3.dp,
+                accessibilityLabel = context.getString(
+                    if (enabled) R.string.protection_active else R.string.protection_paused
+                ),
+            )
         }
 
         Spacer(modifier = GlanceModifier.height(10.dp))
