@@ -123,3 +123,16 @@ sha256sum -c SHA256SUMS.txt
 | Network / Data Safety | **0 network permissions**, **0 data collected**, **0 data shared** |
 | Internal Activities / Receivers | Non-exported where internal (`NotificationTrampolineActivity`, `CrashReportActivity`, internal receivers) |
 | Sensitive Permission Forms | Justify `CallScreeningService` (default Caller ID & Spam app role), optional `RECEIVE_SMS`/`READ_SMS`/`READ_CALL_LOG`/`READ_CONTACTS` per feature toggles |
+
+---
+
+## 5. Store Graphics (`Docs/assets/`)
+
+Pure hand-crafted SVG sources (zero AI-generated bitmaps) and Play Console PNG exports (`RGB`, full-bleed, `<= 1 MB`):
+
+| Asset | Vector Source | Play Store PNG | Format |
+|---|---|---|---|
+| **App Icon** | [`playstore-icon.svg`](assets/playstore-icon.svg) | [`playstore-icon-512.png`](assets/playstore-icon-512.png) | `512 × 512` opaque full-bleed (Play applies adaptive mask) |
+| **Feature Graphic (FR)** | [`playstore-banner-fr.svg`](assets/playstore-banner-fr.svg) | [`playstore-banner-fr.png`](assets/playstore-banner-fr.png) | `1024 × 500` opaque PNG |
+| **Feature Graphic (EN)** | [`playstore-banner-en.svg`](assets/playstore-banner-en.svg) | [`playstore-banner-en.png`](assets/playstore-banner-en.png) | `1024 × 500` opaque PNG |
+
