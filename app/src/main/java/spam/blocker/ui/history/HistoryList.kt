@@ -158,10 +158,9 @@ fun HistoryList(
 
                                             // Navigate to the default app, open the conversation to this number.
                                             if (!rec.read) {
-                                                // 1. update db
-                                                vm.table.markAsRead(ctx, rec.id)
-                                                // 2. update UI
-                                                vm.records[idx] = rec.copy(read = true)
+                                                vm.launchInViewModel {
+                                                    vm.markAsReadAsync(ctx, rec.id)
+                                                }
                                             }
                                             when (vm.forType) {
                                                 Def.ForNumber -> Launcher.openCallConversation(
@@ -179,25 +178,33 @@ fun HistoryList(
                                         val idx = vm.records.indexOfFirst { it.id == record.id }
                                         if (idx != -1) {
                                             val rec = vm.records[idx]
+                                            val appCtx = ctx.applicationContext
 
-                                            // 1. delete from db
-                                            vm.table.deleteById(ctx, rec.id)
-
-                                            // 2. remove from ArrayList
+                                            // 1. remove from ArrayList
                                             vm.records.removeAt(idx)
 
-                                            // 3. refresh home screen widgets
-                                            WidgetUpdater.refreshAll(ctx)
+                                            // 2. delete from db off main thread & refresh home screen widgets
+                                            val deleteJob = vm.launchInViewModel {
+                                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                    vm.table.deleteById(appCtx, rec.id)
+                                                }
+                                                WidgetUpdater.refreshAll(appCtx)
+                                            }
 
-                                            // 4. show snackbar with undo
+                                            // 3. show snackbar with undo
                                             SnackBar.show(
                                                 coroutineScope,
                                                 rec.peer,
                                                 undeleteLabel,
                                             ) {
-                                                vm.table.addWithId(ctx, rec)
-                                                vm.records.add(idx.coerceIn(0, vm.records.size), rec)
-                                                WidgetUpdater.refreshAll(ctx)
+                                                vm.launchInViewModel {
+                                                    vm.records.add(idx.coerceIn(0, vm.records.size), rec)
+                                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                        deleteJob.join()
+                                                        vm.table.addWithId(appCtx, rec)
+                                                    }
+                                                    WidgetUpdater.refreshAll(appCtx)
+                                                }
                                             }
                                         }
                                     },
@@ -215,20 +222,8 @@ fun HistoryList(
                                             if (vm.multiSelect.value) {
                                                 vm.toggleSelected(record.id)
                                             } else {
-                                                val idx = vm.records.indexOfFirst { it.id == record.id }
-                                                if (idx != -1) {
-                                                    val current = vm.records[idx]
-                                                    val nextExpanded = !current.expanded
-                                                    // 1. update db
-                                                    if (!current.read) {
-                                                        vm.table.markAsRead(ctx, current.id)
-                                                    }
-                                                    vm.table.setExpanded(ctx, current.id, nextExpanded)
-                                                    // 2. update ui
-                                                    vm.records[idx] = current.copy(
-                                                        read = true,
-                                                        expanded = nextExpanded,
-                                                    )
+                                                vm.launchInViewModel {
+                                                    vm.toggleExpandedAsync(ctx, record.id)
                                                 }
                                             }
                                         },

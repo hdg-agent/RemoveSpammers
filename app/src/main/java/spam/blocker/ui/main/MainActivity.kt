@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,8 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import kotlinx.coroutines.Dispatchers.IO
-import kotlinx.coroutines.withContext
 import spam.blocker.BuildConfig
 import spam.blocker.G
 import spam.blocker.R
@@ -102,8 +101,12 @@ class MainActivity : ComponentActivity() {
             },
             onTabLeave = {
                 when (it) {
-                    Def.CALL_TAB_ROUTE -> G.callVM.markAllAsRead(this)
-                    Def.SMS_TAB_ROUTE -> G.smsVM.markAllAsRead(this)
+                    Def.CALL_TAB_ROUTE -> G.callVM.launchInViewModel {
+                        G.callVM.markAllAsReadAsync(applicationContext)
+                    }
+                    Def.SMS_TAB_ROUTE -> G.smsVM.launchInViewModel {
+                        G.smsVM.markAllAsReadAsync(applicationContext)
+                    }
                 }
             },
             tabItems = listOf(
@@ -122,7 +125,7 @@ class MainActivity : ComponentActivity() {
                     icon = R.drawable.ic_call,
                     isSelected = mutableStateOf(lastTab == Def.CALL_TAB_ROUTE),
                     badgeText = {
-                        val unreadCount = G.callVM.records.count { !it.read }
+                        val unreadCount = G.callVM.unreadCount
                         if (unreadCount == 0) null else "$unreadCount"
                     }
                 ) {
@@ -134,7 +137,7 @@ class MainActivity : ComponentActivity() {
                     icon = R.drawable.ic_sms,
                     isSelected = mutableStateOf(lastTab == Def.SMS_TAB_ROUTE),
                     badgeText = {
-                        val unreadCount = G.smsVM.records.count { !it.read }
+                        val unreadCount = G.smsVM.unreadCount
                         if (unreadCount == 0) null else "$unreadCount"
                     },
                 ) {
@@ -204,10 +207,8 @@ class MainActivity : ComponentActivity() {
 
         // Load all records to show unread badge in the bottom bar.
         LaunchedEffect(showHistoryPassed.value, showHistoryBlocked.value) {
-            withContext(IO) {
-                G.callVM.reload(ctx)
-                G.smsVM.reload(ctx)
-            }
+            G.callVM.reloadAsync(ctx)
+            G.smsVM.reloadAsync(ctx)
         }
 
         // An extra surface to make the top-status-bar and bottom-system-bar
@@ -250,10 +251,14 @@ class MainActivity : ComponentActivity() {
                         .padding(scaffoldPadding)
                         .fillMaxSize()
                 ) {
-                    val activeRoute = G.bottomBarVM.tabItems
-                        .firstOrNull { it.isSelected.value }
-                        ?.route
-                        ?: Def.DASHBOARD_TAB_ROUTE
+                    val activeRoute = remember {
+                        derivedStateOf {
+                            G.bottomBarVM.tabItems
+                                .firstOrNull { it.isSelected.value }
+                                ?.route
+                                ?: Def.DASHBOARD_TAB_ROUTE
+                        }
+                    }.value
 
                     Crossfade(
                         targetState = activeRoute,

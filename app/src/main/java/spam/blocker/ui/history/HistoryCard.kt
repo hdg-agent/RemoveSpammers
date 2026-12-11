@@ -103,15 +103,40 @@ fun HistoryCard(
                 .then(modifier)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
+            val appCtx = ctx.applicationContext
             val r = remember(record.result, record.reason) {
                 parseCheckResultFromDb(ctx, record.result, record.reason)
             }
-            val contact = remember(record.peer) {
-                Contacts.findContactByRawNumber(ctx, record.peer)
+            val cachedContactEntry = remember(record.peer) {
+                Contacts.cache.peek(record.peer)
             }
-            val bmpAvatar = remember(contact?.id, contact?.iconUri) {
-                contact?.loadAvatar(ctx)
-            }
+            val contact = androidx.compose.runtime.produceState(
+                initialValue = cachedContactEntry.second,
+                record.peer,
+            ) {
+                value = if (cachedContactEntry.first) {
+                    cachedContactEntry.second
+                } else {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        Contacts.cache.findContactByRawNumber(appCtx, record.peer)
+                    }
+                }
+            }.value
+            val bmpAvatar = androidx.compose.runtime.produceState(
+                initialValue = Contacts.peekAvatar(contact?.iconUri),
+                contact?.id,
+                contact?.iconUri,
+            ) {
+                val uri = contact?.iconUri
+                if (uri == null) {
+                    value = null
+                } else {
+                    val hit = Contacts.peekAvatar(uri)
+                    value = hit ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        contact.loadAvatar(appCtx)
+                    }
+                }
+            }.value
 
             Row(
                 modifier = M.fillMaxWidth(),
@@ -230,20 +255,30 @@ fun HistoryCard(
                     }
 
                     // Row 2: Geolocation | Carrier (when enabled)
-                    val geoCarrierLabel = remember(
+                    val showGeo = showHistoryGeoLocation.value
+                    val showCarrier = showHistoryCarrier.value
+                    val geoCarrierLabel = androidx.compose.runtime.produceState(
+                        initialValue = "",
                         record.peer,
-                        showHistoryGeoLocation.value,
-                        showHistoryCarrier.value,
+                        showGeo,
+                        showCarrier,
                     ) {
-                        listOfNotNull(
-                            if (showHistoryGeoLocation.value) {
-                                Util.numberGeoLocation(ctx, record.peer)?.takeIf { it.isNotBlank() }
-                            } else null,
-                            if (showHistoryCarrier.value) {
-                                Util.numberCarrier(ctx, record.peer)?.takeIf { it.isNotBlank() }
-                            } else null,
-                        ).joinToString(" | ")
-                    }
+                        value = if (!showGeo && !showCarrier) {
+                            ""
+                        } else {
+                            val ioCtx = ctx.applicationContext
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                listOfNotNull(
+                                    if (showGeo) {
+                                        Util.numberGeoLocation(ioCtx, record.peer)?.takeIf { it.isNotBlank() }
+                                    } else null,
+                                    if (showCarrier) {
+                                        Util.numberCarrier(ioCtx, record.peer)?.takeIf { it.isNotBlank() }
+                                    } else null,
+                                ).joinToString(" | ")
+                            }
+                        }
+                    }.value
                     if (geoCarrierLabel.isNotEmpty()) {
                         Text(
                             text = geoCarrierLabel,

@@ -9,6 +9,11 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.GroupMembership
 import android.provider.ContactsContract.PhoneLookup
+import android.util.LruCache
+import androidx.core.net.toUri
+
+private const val MAX_CONTACT_CACHE_ENTRIES = 512
+private const val MAX_AVATAR_CACHE_ENTRIES = 64
 
 data class ContactInfo(
     val id: String,
@@ -17,39 +22,82 @@ data class ContactInfo(
 ) {
     // icon is Bitmap
     fun loadAvatar(ctx: Context): Bitmap? {
-        if (iconUri == null) {
-            return null
-        }
-        try {
-            val source = ImageDecoder.createSource(ctx.contentResolver, Uri.parse(iconUri))
-
-            val icon = ImageDecoder.decodeBitmap(source)
-            // convert hardware bitmap to software bitmap, otherwise it shows error:
-            //   "Software rendering doesn't support hardware bitmaps"
-            return icon.copy(Bitmap.Config.ARGB_8888, false)
-        } catch (_: Exception) {
-            return null
-        }
+        val uriStr = iconUri ?: return null
+        return Contacts.loadAvatar(ctx, uriStr)
     }
 }
 
 
 class ContactsCache {
-    private val cache = mutableMapOf<String, ContactInfo?>()
+    private val lock = Any()
+    private val cache = object : LinkedHashMap<String, ContactInfo?>(
+        MAX_CONTACT_CACHE_ENTRIES,
+        0.75f,
+        true,
+    ) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ContactInfo?>?): Boolean {
+            return size > MAX_CONTACT_CACHE_ENTRIES
+        }
+    }
+
+    fun peek(rawNumber: String): Pair<Boolean, ContactInfo?> = synchronized(lock) {
+        if (cache.containsKey(rawNumber)) {
+            true to cache[rawNumber]
+        } else {
+            false to null
+        }
+    }
 
     fun findContactByRawNumber(ctx: Context, rawNumber: String): ContactInfo? {
-        return if (cache.containsKey(rawNumber))  {
-            cache[rawNumber]
-        } else {
-            val result = Contacts.findContactByRawNumber(ctx, rawNumber)
-            cache[rawNumber] = result  // store even if null
-            result
+        if (!Permission.contacts.isGranted) {
+            return null
         }
+        synchronized(lock) {
+            if (cache.containsKey(rawNumber)) {
+                return cache[rawNumber]
+            }
+        }
+        val result = Contacts.findContactByRawNumber(ctx, rawNumber)
+        synchronized(lock) {
+            cache[rawNumber] = result  // store even if null
+        }
+        return result
     }
 }
 
 object Contacts {
     val cache = ContactsCache()
+    private val avatarCache = LruCache<String, Bitmap>(MAX_AVATAR_CACHE_ENTRIES)
+
+    fun peekAvatar(iconUri: String?): Bitmap? {
+        val key = iconUri ?: return null
+        val cached = avatarCache.get(key) ?: return null
+        return if (!cached.isRecycled) cached else {
+            avatarCache.remove(key)
+            null
+        }
+    }
+
+    fun loadAvatar(ctx: Context, iconUri: String): Bitmap? {
+        peekAvatar(iconUri)?.let { return it }
+        return try {
+            val source = ImageDecoder.createSource(ctx.contentResolver, iconUri.toUri())
+
+            val icon = ImageDecoder.decodeBitmap(source)
+            // convert hardware bitmap to software bitmap, otherwise it shows error:
+            //   "Software rendering doesn't support hardware bitmaps"
+            val software = icon.copy(Bitmap.Config.ARGB_8888, false)
+            if (software !== icon && !icon.isRecycled) {
+                icon.recycle()
+            }
+            if (software != null) {
+                avatarCache.put(iconUri, software)
+            }
+            software
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun findContactByRawNumber(ctx: Context, rawNumber: String): ContactInfo? {
         if (!Permission.contacts.isGranted) {

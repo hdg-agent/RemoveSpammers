@@ -183,14 +183,21 @@ fun HistoryScreen(
                     val selectedRecords = vm.records.filter { it.id in selectedIds }
                     val selectedNumbers = selectedRecords.map { it.peer }.distinct()
 
-                    val reportAvailable = remember(vm.forType, vm.multiSelect.value) {
-                        G.apiReportVM.table.listAll(ctx).any {
-                            it.enabled && when (vm.forType) {
-                                Def.ForNumber -> it.actions.firstOrNull() is InterceptCall
-                                else -> it.actions.firstOrNull() is InterceptSms
+                    val reportAvailable = androidx.compose.runtime.produceState(
+                        initialValue = false,
+                        vm.forType,
+                        vm.multiSelect.value,
+                    ) {
+                        val appCtx = ctx.applicationContext
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            G.apiReportVM.table.listAll(appCtx).any {
+                                it.enabled && when (vm.forType) {
+                                    Def.ForNumber -> it.actions.firstOrNull() is InterceptCall
+                                    else -> it.actions.firstOrNull() is InterceptSms
+                                }
                             }
                         }
-                    }
+                    }.value
                     val reportTrigger = remember { mutableStateOf(false) }
                     var reportRecords by remember { mutableStateOf<List<HistoryRecord>>(emptyList()) }
                     if (reportRecords.isNotEmpty()) {
@@ -203,11 +210,22 @@ fun HistoryScreen(
 
                     var dbRevision by remember { mutableIntStateOf(0) }
                     Events.spamDbUpdated.Listen { dbRevision++ }
-                    val allInDb = remember(selectedNumbers, dbRevision) {
-                        selectedNumbers.isNotEmpty() && selectedNumbers.all {
-                            SpamTable.findByNumber(ctx, it) != null
+                    val allInDb = androidx.compose.runtime.produceState(
+                        initialValue = false,
+                        selectedNumbers,
+                        dbRevision,
+                    ) {
+                        value = if (selectedNumbers.isEmpty()) {
+                            false
+                        } else {
+                            val appCtx = ctx.applicationContext
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                selectedNumbers.all {
+                                    SpamTable.findByNumber(appCtx, it) != null
+                                }
+                            }
                         }
-                    }
+                    }.value
 
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
@@ -264,17 +282,24 @@ fun HistoryScreen(
                                 enabled = selectedNumbers.isNotEmpty(),
                                 onClick = {
                                     if (selectedNumbers.isNotEmpty()) {
-                                        selectedNumbers.forEach { number ->
-                                            val existing = SpamTable.findByNumber(ctx, number)
-                                            if (allInDb) {
-                                                if (existing != null) SpamTable.deleteById(ctx, existing.id)
-                                            } else if (existing == null) {
-                                                SpamTable.add(ctx, number)
+                                        val numbersSnapshot = selectedNumbers.toList()
+                                        val removeExisting = allInDb
+                                        val appCtx = ctx.applicationContext
+                                        vm.launchInViewModel {
+                                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                numbersSnapshot.forEach { number ->
+                                                    val existing = SpamTable.findByNumber(appCtx, number)
+                                                    if (removeExisting) {
+                                                        if (existing != null) SpamTable.deleteById(appCtx, existing.id)
+                                                    } else if (existing == null) {
+                                                        SpamTable.add(appCtx, number)
+                                                    }
+                                                }
                                             }
+                                            dbRevision++
+                                            Events.spamDbUpdated.fire()
+                                            WidgetUpdater.refreshAll(appCtx)
                                         }
-                                        dbRevision++
-                                        Events.spamDbUpdated.fire()
-                                        WidgetUpdater.refreshAll(ctx)
                                     }
                                 }
                             ) {
@@ -363,7 +388,9 @@ fun HistoryScreen(
                                         vm.searchEnabled.value = false
                                         if (vm.filter.value.isNotEmpty()) {
                                             vm.filter.value = ""
-                                            vm.reload(ctx)
+                                            vm.launchInViewModel {
+                                                vm.reloadAsync(ctx)
+                                            }
                                         }
                                     } else {
                                         vm.searchEnabled.value = true
@@ -501,7 +528,7 @@ fun HistoryScreen(
                 val debouncer = remember { LockedDebouncer() }
                 SearchBox(vm.searchEnabled, vm.filter) {
                     debouncer.debounce {
-                        vm.reload(ctx)
+                        vm.reloadAsync(ctx)
                     }
                 }
             }

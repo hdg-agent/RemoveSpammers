@@ -36,6 +36,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +53,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.service.checker.IChecker
@@ -166,18 +169,28 @@ fun SettingScreen() {
     }
 
     val priorityConflicts = remember { mutableStateListOf<IChecker>() }
+    var focusRefreshToken by remember { mutableIntStateOf(0) }
+    var testCheckToken by remember { mutableIntStateOf(0) }
 
-    fun checkConflicts() {
-        priorityConflicts.apply {
-            clear()
-            if (!spf.Global(ctx).ignorePriorityConflict) {
-                addAll(detectConflictCheckers(ctx))
+    suspend fun refreshConflicts(): List<IChecker> {
+        val appCtx = ctx.applicationContext
+        val detected = withContext(Dispatchers.IO) {
+            if (spf.Global(appCtx).ignorePriorityConflict) {
+                emptyList()
+            } else {
+                detectConflictCheckers(appCtx)
             }
         }
+        priorityConflicts.apply {
+            clear()
+            addAll(detected)
+        }
+        return detected
     }
-    // Detect priority conflicts when recomposed (e.g. on tab switching)
-    LaunchedEffect(Unit) {
-        checkConflicts()
+
+    // Detect priority conflicts when recomposed (e.g. on tab switching) or when focus returns
+    LaunchedEffect(focusRefreshToken) {
+        refreshConflicts()
     }
 
     // Detect priority conflicts when this screen regains focus (e.g., after closing a popup)
@@ -185,7 +198,7 @@ fun SettingScreen() {
     DisposableEffect(view) {
         val listener = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
             if (hasFocus) {
-                checkConflicts()
+                focusRefreshToken++
             }
         }
 
@@ -213,16 +226,23 @@ fun SettingScreen() {
         )
     }
 
-    fun launchRuleTesting() {
-        checkConflicts()
-        if (priorityConflicts.isEmpty()) {
-            testingTrigger.value = true
+    // Re-check conflicts off the main thread before opening the test dialog
+    LaunchedEffect(testCheckToken) {
+        if (testCheckToken > 0) {
+            val conflicts = refreshConflicts()
+            if (conflicts.isEmpty()) {
+                testingTrigger.value = true
 
-            spfGlobal.isTestIconClicked = true
-            alsoShowTestButtonLabel = false
-        } else {
-            conflictTrigger.value = true
+                spfGlobal.isTestIconClicked = true
+                alsoShowTestButtonLabel = false
+            } else {
+                conflictTrigger.value = true
+            }
         }
+    }
+
+    fun launchRuleTesting() {
+        testCheckToken++
     }
 
     FabWrapper(
