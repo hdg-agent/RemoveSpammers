@@ -43,15 +43,12 @@ jobs:
           print(f"has_updates={'true' if has_updates else 'false'}")
           PY
 
-      - name: Upload upstream sync artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: upstream-sync-report
-          path: |
-            upstream.json
-            upstream-report.md
-          if-no-files-found: ignore
-          retention-days: 30
+      - name: Publish report to step summary
+        if: always()
+        run: |
+          if [ -f upstream-report.md ]; then
+            cat upstream-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Create or update Upstream Watch issue
         if: steps.check.outputs.has_updates == 'true'
