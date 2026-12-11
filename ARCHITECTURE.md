@@ -88,8 +88,9 @@ RemoveSpammers provides three Material You home screen widgets backed by `androi
 
 ### Testing Practices
 - **Unit Tests (`app/src/test/`)**: Configured with JUnit Jupiter (`useJUnitPlatform()`) and `isReturnDefaultValues = true` in `app/build.gradle.kts`. Cover `StatsCalculator`, `WidgetFormatter`, and `ThemeSchemes` deterministically on the JVM.
-- **CI (`.github/workflows/ci.yml`)**: Runs on every push and PR targeting `master` on `ubuntu-latest` with JDK 21 (`temurin`) and `gradle/actions/setup-gradle@v4`, uploading the debug APK plus test and lint reports.
-- **Upstream Watch (`.github/workflows/upstream-watch.yml`)**: Runs weekly (`cron: '0 8 * * 1'`) to detect new commits or tags in `aj3423/SpamBlocker` and open/update a tracking issue.
+- **CI (`.github/workflows/ci.yml`)**: Runs on every push and PR targeting `master` on `ubuntu-latest` with JDK 21 (`temurin`) and `gradle/actions/setup-gradle@v4`. Optimized for GitHub's free tier: PR debug APKs have a **2-day** retention, failure reports have a **3-day** retention, and green `master` runs store **0 bytes** of Actions artifacts.
+- **Auto-Tag & Release (`.github/workflows/release.yml`)**: Automatically tags `v<versionName>` (extracted via `scripts/extract_version.sh`) and publishes GitHub Releases with APK + `SHA256SUMS.txt` when `master` advances to a new version or a `v*` tag is pushed.
+- **Upstream Watch (`.github/workflows/upstream-watch.yml`)**: Runs weekly (`cron: '0 8 * * 1'`) to detect new commits or tags in `aj3423/SpamBlocker`, posting reports to Step Summaries and updating a tracking issue without storing Actions artifacts.
 
 ### Commit Convention
 Use atomic **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `ci:`), and end every commit message with a blank line and trailer:

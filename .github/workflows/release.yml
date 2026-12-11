@@ -1,0 +1,196 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional release tag (defaults to v<versionName> from app/build.gradle.kts)'
+        required: false
+        default: ''
+      prerelease:
+        description: 'Publish as prerelease'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Tag & Publish GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Resolve release target
+        id: meta
+        run: |
+          chmod +x ./scripts/extract_version.sh
+          VERSION_NAME="$(./scripts/extract_version.sh --name)"
+          VERSION_CODE="$(./scripts/extract_version.sh --code)"
+
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="v${VERSION_NAME}"
+          fi
+
+          TAG_EXISTS="false"
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            TAG_EXISTS="true"
+          fi
+
+          SHOULD_RELEASE="true"
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ] && [ "$TAG_EXISTS" = "true" ]; then
+            SHOULD_RELEASE="false"
+          fi
+
+          IS_PRERELEASE="false"
+          if [ "${{ inputs.prerelease }}" = "true" ] || [[ "$TAG" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag_exists=${TAG_EXISTS}" >> "$GITHUB_OUTPUT"
+          echo "should_release=${SHOULD_RELEASE}" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
+
+          if [ "$SHOULD_RELEASE" = "false" ]; then
+            {
+              echo "### Release Skipped"
+              echo "Tag \`${TAG}\` already exists on \`origin\`. Bump \`versionName\` (e.g. \`./scripts/bump_version.sh patch\`) to cut a new automatic release."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Setup JDK 21
+        if: steps.meta.outputs.should_release == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        if: steps.meta.outputs.should_release == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        if: steps.meta.outputs.should_release == 'true'
+        run: |
+          SDK_MANAGER=""
+          if command -v sdkmanager >/dev/null 2>&1; then
+            SDK_MANAGER="sdkmanager"
+          elif [ -n "${ANDROID_HOME:-}" ] && [ -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDK_MANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          if [ -n "$SDK_MANAGER" ]; then
+            yes | "$SDK_MANAGER" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Run unit tests and lint gate
+        if: steps.meta.outputs.should_release == 'true'
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:testFdroidDebugUnitTest :app:lintFdroidDebug --stacktrace
+
+      - name: Build release or debug APK and checksums
+        id: build
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          ENCODED_KEYSTORE: ${{ secrets.ANDROID_SIGNING_KEY }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          mkdir -p dist
+
+          if [ -n "${ENCODED_KEYSTORE:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "$ENCODED_KEYSTORE" | base64 -d > ../keystore.jks
+            ./gradlew :app:assembleFdroidRelease --stacktrace
+            APK_OUT="dist/RemoveSpammers-${TAG}-fdroid-release.apk"
+            cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk "$APK_OUT"
+            echo "signing_mode=signed-release" >> "$GITHUB_OUTPUT"
+            echo "apk_file=$(basename "$APK_OUT")" >> "$GITHUB_OUTPUT"
+          else
+            ./gradlew :app:assembleFdroidDebug --stacktrace
+            APK_OUT="dist/RemoveSpammers-${TAG}-fdroid-debug.apk"
+            cp app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk "$APK_OUT"
+            echo "signing_mode=debug-fallback" >> "$GITHUB_OUTPUT"
+            echo "apk_file=$(basename "$APK_OUT")" >> "$GITHUB_OUTPUT"
+          fi
+
+          (cd dist && sha256sum ./*.apk > SHA256SUMS.txt)
+
+      - name: Clean temporary keystore
+        if: always()
+        run: rm -f ../keystore.jks
+
+      - name: Create and push git tag if missing
+        if: steps.meta.outputs.should_release == 'true' && steps.meta.outputs.tag_exists == 'false'
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "refs/tags/${TAG}"
+
+      - name: Publish or update GitHub Release
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION_NAME="${{ steps.meta.outputs.version_name }}"
+          VERSION_CODE="${{ steps.meta.outputs.version_code }}"
+          SIGNING_MODE="${{ steps.build.outputs.signing_mode }}"
+          APK_FILE="${{ steps.build.outputs.apk_file }}"
+
+          {
+            echo "## RemoveSpammers ${TAG}"
+            echo ""
+            echo "- **Version**: \`${VERSION_NAME}\` (\`versionCode ${VERSION_CODE}\`)"
+            echo "- **Artifact**: \`${APK_FILE}\` (${SIGNING_MODE})"
+            echo "- **Checksums**: \`SHA256SUMS.txt\`"
+            echo ""
+            echo "_Forked from [aj3423/SpamBlocker](https://github.com/aj3423/SpamBlocker) under the MIT License._"
+          } > release-notes.md
+
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "${{ github.repository }}" --clobber
+          else
+            PRERELEASE_FLAG=""
+            if [ "${{ steps.meta.outputs.is_prerelease }}" = "true" ]; then
+              PRERELEASE_FLAG="--prerelease"
+            fi
+            gh release create "$TAG" dist/* \
+              --repo "${{ github.repository }}" \
+              --title "RemoveSpammers ${TAG}" \
+              --notes-file release-notes.md \
+              --generate-notes \
+              $PRERELEASE_FLAG
+          fi
+
+          {
+            echo "### Published Release ${TAG}"
+            echo "- **Signing**: \`${SIGNING_MODE}\`"
+            echo "- **APK**: \`${APK_FILE}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

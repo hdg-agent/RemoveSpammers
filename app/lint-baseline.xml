@@ -1420,17 +1420,6 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.search_settings_hint` appears to be unused"
-        errorLine1="    &lt;string name=&quot;search_settings_hint&quot;>Search settings…&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_removespammers.xml"
-            line="49"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.style.Theme_SpamBlocker` appears to be unused"
         errorLine1="    &lt;style name=&quot;Theme.SpamBlocker&quot; parent=&quot;Theme.RemoveSpammers&quot; />"
         errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -1488,17 +1477,6 @@
         message="Found bitmap drawable `res/drawable/ic_history_indicator_4.png` in densityless folder">
         <location
             file="src/main/res/drawable/ic_history_indicator_4.png"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            val source = ImageDecoder.createSource(ctx.contentResolver, Uri.parse(iconUri))"
-        errorLine2="                                                                        ~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/spam/blocker/util/Contact.kt"
-            line="24"
-            column="73"/>
     </issue>
 
     <issue

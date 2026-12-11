@@ -81,6 +81,15 @@ Product flavors:
 - `fdroid`: `com.hdg.removespammers`
 - `googleplay`: `com.hdg.removespammers.play`
 
+### Automated Tagging, Releases & Free-Tier Artifact Policy
+- **CI Storage Hygiene (`.github/workflows/ci.yml`, `upstream-watch.yml`)**: Pull-request debug APKs expire in **2 days**, failure test/lint reports expire in **3 days** (0 bytes uploaded on green `master` runs), and upstream reports write directly to GitHub Step Summaries.
+- **Auto-Tag & Release (`.github/workflows/release.yml`)**: Pushing to `master` with a new `versionName` (or pushing a `vX.Y.Z` tag) automatically validates tests + lint, builds the APK + `SHA256SUMS.txt`, creates the Git tag, and publishes a GitHub Release (`fdroid` release build if signing secrets are configured, otherwise debug fallback).
+- **Bump Version**:
+  ```bash
+  # Increment versionCode and update versionName (major | minor | patch | X.Y.Z)
+  ./scripts/bump_version.sh patch
+  ```
+
 ### Check Upstream Updates
 ```bash
 # Human-readable Markdown report comparing against .upstream-sync.json

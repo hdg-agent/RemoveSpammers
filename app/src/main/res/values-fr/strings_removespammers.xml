@@ -45,7 +45,6 @@
     <string name="cat_rules">Règles</string>
     <string name="cat_online">En ligne</string>
     <string name="cat_app">Appli</string>
-    <string name="search_settings_hint">Rechercher…</string>
     <string name="rcs_unavailable_note">RCS non pris en charge par Android</string>
 
     <!-- Theme -->

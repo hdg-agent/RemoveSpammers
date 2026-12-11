@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -259,5 +260,105 @@ class StatsCalculatorTest {
         assertEquals(0, stats.blockedTotal7d)
         assertEquals(1, stats.blockedAllTime)
         assertEquals(listOf(1L), stats.recentBlocked.map { it.id })
+    }
+
+    @Test
+    fun windowStartMillisReturnsLocalMidnightSixDaysBeforeTodayAcrossTimeZones() {
+        val utcNow = Instant.parse("2026-06-15T18:45:30Z").toEpochMilli()
+        assertEquals(
+            Instant.parse("2026-06-09T00:00:00Z").toEpochMilli(),
+            StatsCalculator.windowStartMillis(utcNow, ZoneOffset.UTC),
+        )
+
+        val nyZone = ZoneId.of("America/New_York")
+        // 2026-06-15T03:00Z is 2026-06-14T23:00-04:00 in New York; 6 days prior is 2026-06-08T00:00-04:00.
+        val nyNow = Instant.parse("2026-06-15T03:00:00Z").toEpochMilli()
+        assertEquals(
+            Instant.parse("2026-06-08T04:00:00Z").toEpochMilli(),
+            StatsCalculator.windowStartMillis(nyNow, nyZone),
+        )
+
+        // Across Europe/Paris spring DST transition (2026-03-29):
+        // 2026-03-31 (CEST, UTC+2) -> 6 days before is 2026-03-25 (CET, UTC+1 -> 2026-03-24T23:00Z).
+        val parisZone = ZoneId.of("Europe/Paris")
+        val parisNow = Instant.parse("2026-03-31T10:00:00Z").toEpochMilli()
+        assertEquals(
+            LocalDate.of(2026, 3, 25).atStartOfDay(parisZone).toInstant().toEpochMilli(),
+            StatsCalculator.windowStartMillis(parisNow, parisZone),
+        )
+        assertEquals(
+            Instant.parse("2026-03-24T23:00:00Z").toEpochMilli(),
+            StatsCalculator.windowStartMillis(parisNow, parisZone),
+        )
+    }
+
+    @Test
+    fun emptySnapshotReturnsZeroMetricsAndSevenOrderedBuckets() {
+        val nyZone = ZoneId.of("America/New_York")
+        val nowMs = Instant.parse("2026-06-15T03:00:00Z").toEpochMilli()
+        val expectedTodayEpochDay = Instant.ofEpochMilli(nowMs).atZone(nyZone).toLocalDate().toEpochDay()
+
+        val emptyStats = StatsCalculator.empty(nowMs = nowMs, zoneId = nyZone)
+
+        assertEquals(0, emptyStats.blockedToday)
+        assertEquals(0, emptyStats.blockedCalls7d)
+        assertEquals(0, emptyStats.blockedSms7d)
+        assertEquals(0, emptyStats.blockedTotal7d)
+        assertEquals(0, emptyStats.allowedTotal7d)
+        assertEquals(0, emptyStats.blockedAllTime)
+        assertTrue(emptyStats.recentBlocked.isEmpty())
+        assertEquals(7, emptyStats.dailyBuckets7d.size)
+        assertEquals((-6..0).toList(), emptyStats.dailyBuckets7d.map { it.dayOffsetFromToday })
+        assertEquals(
+            ((expectedTodayEpochDay - 6)..expectedTodayEpochDay).toList(),
+            emptyStats.dailyBuckets7d.map { it.epochDay },
+        )
+        assertTrue(emptyStats.dailyBuckets7d.all {
+            it.blockedCalls == 0 && it.blockedSms == 0 && it.totalBlocked == 0
+        })
+    }
+
+    @Test
+    fun computeWindowedMatchesComputeAndClampsNegativeAllTimeCount() {
+        val nowMs = Instant.parse("2026-06-15T12:00:00Z").toEpochMilli()
+        val tLatest = Instant.parse("2026-06-15T11:00:00Z").toEpochMilli()
+        val events = listOf(
+            event(1L, EventChannel.CALL, timestampMs = Instant.parse("2026-05-01T10:00:00Z").toEpochMilli(), isBlocked = true),
+            event(2L, EventChannel.SMS, timestampMs = Instant.parse("2026-06-08T23:59:59Z").toEpochMilli(), isBlocked = true),
+            event(3L, EventChannel.CALL, timestampMs = Instant.parse("2026-06-10T09:00:00Z").toEpochMilli(), isBlocked = false),
+            event(4L, EventChannel.SMS, timestampMs = Instant.parse("2026-06-14T18:00:00Z").toEpochMilli(), isBlocked = true),
+            event(11L, EventChannel.CALL, timestampMs = tLatest, isBlocked = true),
+            event(12L, EventChannel.SMS, timestampMs = tLatest, isBlocked = true),
+            event(13L, EventChannel.CALL, timestampMs = tLatest, isBlocked = true, isTest = true),
+            event(14L, EventChannel.CALL, timestampMs = Instant.parse("2026-06-16T01:00:00Z").toEpochMilli(), isBlocked = true),
+        )
+
+        val expected = StatsCalculator.compute(
+            events = events,
+            nowMs = nowMs,
+            zoneId = ZoneOffset.UTC,
+            recentLimit = 3,
+        )
+
+        val sinceMs = StatsCalculator.windowStartMillis(nowMs, ZoneOffset.UTC)
+        val actual = StatsCalculator.computeWindowed(
+            windowEvents = events.filter { !it.isTest && it.timestampMs >= sinceMs },
+            recentBlockedCandidates = events.filter { !it.isTest && it.isBlocked },
+            blockedAllTime = events.count { !it.isTest && it.isBlocked },
+            nowMs = nowMs,
+            zoneId = ZoneOffset.UTC,
+            recentLimit = 3,
+        )
+
+        assertEquals(expected, actual)
+
+        val clamped = StatsCalculator.computeWindowed(
+            windowEvents = emptyList(),
+            recentBlockedCandidates = emptyList(),
+            blockedAllTime = -10,
+            nowMs = nowMs,
+            zoneId = ZoneOffset.UTC,
+        )
+        assertEquals(0, clamped.blockedAllTime)
     }
 }

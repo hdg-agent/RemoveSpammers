@@ -84,14 +84,19 @@ fun reScheduleHistoryCleanup(ctx: Context) {
 }
 
 fun deleteSelectedHistoryRecords(ctx: Context, vm: HistoryViewModel) {
-    vm.deleteSelected(ctx)
-    WidgetUpdater.refreshAll(ctx)
+    val appCtx = ctx.applicationContext
+    vm.launchInViewModel {
+        vm.deleteSelectedAsync(appCtx)
+        WidgetUpdater.refreshAll(appCtx)
+    }
 }
 
 fun clearAllHistoryRecords(ctx: Context, vm: HistoryViewModel) {
-    vm.table.clearAll(ctx)
-    vm.records.clear()
-    WidgetUpdater.refreshAll(ctx)
+    val appCtx = ctx.applicationContext
+    vm.launchInViewModel {
+        vm.clearAllAsync(appCtx)
+        WidgetUpdater.refreshAll(appCtx)
+    }
 }
 
 @Composable
@@ -282,7 +287,9 @@ fun HistoryOptionsDialog(
                                             if (!hasError && newVal != null) {
                                                 rows = newVal
                                                 spf.initialSmsRowCount = newVal
-                                                vm.reload(ctx)
+                                                vm.launchInViewModel {
+                                                    vm.reloadAsync(ctx)
+                                                }
                                             }
                                         }
                                     )
@@ -295,7 +302,9 @@ fun HistoryOptionsDialog(
                                 SwitchBox(checked = logSmsContent, onCheckedChange = { isOn ->
                                     logSmsContent = isOn
                                     spf.isLogSmsContentEnabled = isOn
-                                    vm.reload(ctx)
+                                    vm.launchInViewModel {
+                                        vm.reloadAsync(ctx)
+                                    }
                                 })
                             }
                         }

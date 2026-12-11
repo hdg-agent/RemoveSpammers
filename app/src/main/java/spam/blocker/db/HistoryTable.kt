@@ -67,6 +67,15 @@ data class HistoryRecord(
     }
 }
 
+data class HistorySummaryRow(
+    val id: Long,
+    val peer: String,
+    val cnap: String?,
+    val time: Long,
+    val result: Int,
+    val reason: String,
+)
+
 abstract class HistoryTable(
     private val tableNameStr: String
 ) : BasicTable<HistoryRecord>(tableNameStr) {
@@ -142,6 +151,60 @@ abstract class HistoryTable(
 
     fun listRecords(ctx: Context): List<HistoryRecord> {
         return listAll(ctx, orderBy = "$COLUMN_TIME DESC")
+    }
+
+    fun countBlockedNonTest(ctx: Context): Int {
+        return count(
+            ctx,
+            whereClause = "$COLUMN_RESULT BETWEEN 10 AND 99 AND ($COLUMN_IS_TEST IS NULL OR $COLUMN_IS_TEST = 0)"
+        )
+    }
+
+    fun listSummarySince(ctx: Context, sinceMs: Long): List<HistorySummaryRow> {
+        val sql = """
+            SELECT $COLUMN_ID, $COLUMN_PEER, $COLUMN_CNAP, $COLUMN_TIME, $COLUMN_RESULT, $COLUMN_REASON
+            FROM ${tableName()}
+            WHERE $COLUMN_TIME >= ? AND ($COLUMN_IS_TEST IS NULL OR $COLUMN_IS_TEST = 0)
+        """.trimIndent()
+        return querySummaryRows(ctx, sql, arrayOf(sinceMs.toString()))
+    }
+
+    fun listRecentBlockedSummary(ctx: Context, limit: Int): List<HistorySummaryRow> {
+        if (limit <= 0) {
+            return emptyList()
+        }
+        val sql = """
+            SELECT $COLUMN_ID, $COLUMN_PEER, $COLUMN_CNAP, $COLUMN_TIME, $COLUMN_RESULT, $COLUMN_REASON
+            FROM ${tableName()}
+            WHERE $COLUMN_RESULT BETWEEN 10 AND 99 AND ($COLUMN_IS_TEST IS NULL OR $COLUMN_IS_TEST = 0)
+            ORDER BY $COLUMN_TIME DESC, $COLUMN_ID DESC
+            LIMIT ?
+        """.trimIndent()
+        return querySummaryRows(ctx, sql, arrayOf(limit.toString()))
+    }
+
+    private fun querySummaryRows(
+        ctx: Context,
+        sql: String,
+        args: Array<String>,
+    ): List<HistorySummaryRow> {
+        val ret = mutableListOf<HistorySummaryRow>()
+        val cursor = Db.getInstance(ctx).readableDatabase.rawQuery(sql, args)
+        cursor.use {
+            if (it.moveToFirst()) {
+                do {
+                    ret += HistorySummaryRow(
+                        id = it.getLong(0),
+                        peer = it.getStringOrNull(1) ?: "",
+                        cnap = it.getStringOrNull(2),
+                        time = it.getLong(3),
+                        result = it.getInt(4),
+                        reason = it.getStringOrNull(5) ?: "",
+                    )
+                } while (it.moveToNext())
+            }
+        }
+        return ret
     }
 
     fun clearRecordsBeforeTimestamp(ctx: Context, timestamp: Long) : Boolean {

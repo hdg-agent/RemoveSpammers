@@ -1,6 +1,7 @@
 package spam.blocker.domain
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 enum class EventChannel {
@@ -43,8 +44,65 @@ data class ProtectionStats(
 object StatsCalculator {
     private const val WINDOW_DAYS = 7
 
+    fun windowStartMillis(
+        nowMs: Long,
+        zoneId: ZoneId = ZoneId.systemDefault(),
+    ): Long {
+        val today = Instant.ofEpochMilli(nowMs).atZone(zoneId).toLocalDate()
+        return today.minusDays((WINDOW_DAYS - 1).toLong())
+            .atStartOfDay(zoneId)
+            .toInstant()
+            .toEpochMilli()
+    }
+
+    fun empty(
+        nowMs: Long = System.currentTimeMillis(),
+        zoneId: ZoneId = ZoneId.systemDefault(),
+    ): ProtectionStats {
+        val todayEpochDay = Instant.ofEpochMilli(nowMs).atZone(zoneId).toLocalDate().toEpochDay()
+        val buckets = (-(WINDOW_DAYS - 1)..0).map { offset ->
+            DailyBucket(
+                dayOffsetFromToday = offset,
+                epochDay = todayEpochDay + offset,
+                blockedCalls = 0,
+                blockedSms = 0,
+            )
+        }
+        return ProtectionStats(
+            blockedToday = 0,
+            blockedCalls7d = 0,
+            blockedSms7d = 0,
+            blockedTotal7d = 0,
+            allowedTotal7d = 0,
+            blockedAllTime = 0,
+            dailyBuckets7d = buckets,
+            recentBlocked = emptyList(),
+        )
+    }
+
     fun compute(
         events: List<ScreeningEvent>,
+        nowMs: Long,
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        recentLimit: Int = 6,
+    ): ProtectionStats {
+        val realEvents = events.filter { !it.isTest }
+        val blockedAllTime = realEvents.count { it.isBlocked }
+        val recentCandidates = realEvents.filter { it.isBlocked }
+        return computeWindowed(
+            windowEvents = realEvents,
+            recentBlockedCandidates = recentCandidates,
+            blockedAllTime = blockedAllTime,
+            nowMs = nowMs,
+            zoneId = zoneId,
+            recentLimit = recentLimit,
+        )
+    }
+
+    fun computeWindowed(
+        windowEvents: List<ScreeningEvent>,
+        recentBlockedCandidates: List<ScreeningEvent>,
+        blockedAllTime: Int,
         nowMs: Long,
         zoneId: ZoneId = ZoneId.systemDefault(),
         recentLimit: Int = 6,
@@ -58,18 +116,13 @@ object StatsCalculator {
         var blockedCalls7d = 0
         var blockedSms7d = 0
         var allowedTotal7d = 0
-        var blockedAllTime = 0
 
-        val realEvents = events.filter { !it.isTest }
-        for (event in realEvents) {
+        for (event in windowEvents) {
+            if (event.isTest) continue
             val eventEpochDay = Instant.ofEpochMilli(event.timestampMs)
                 .atZone(zoneId)
                 .toLocalDate()
                 .toEpochDay()
-
-            if (event.isBlocked) {
-                blockedAllTime++
-            }
 
             if (eventEpochDay in windowStartEpochDay..todayEpochDay) {
                 if (event.isBlocked) {
@@ -105,15 +158,19 @@ object StatsCalculator {
         val blockedToday = dailyBuckets7d.last().totalBlocked
         val blockedTotal7d = blockedCalls7d + blockedSms7d
         val safeRecentLimit = recentLimit.coerceAtLeast(0)
-        val recentBlocked = realEvents
-            .asSequence()
-            .filter { it.isBlocked }
-            .sortedWith(
-                compareByDescending<ScreeningEvent> { it.timestampMs }
-                    .thenByDescending { it.id }
-            )
-            .take(safeRecentLimit)
-            .toList()
+        val recentBlocked = if (safeRecentLimit == 0) {
+            emptyList()
+        } else {
+            recentBlockedCandidates
+                .asSequence()
+                .filter { !it.isTest && it.isBlocked }
+                .sortedWith(
+                    compareByDescending<ScreeningEvent> { it.timestampMs }
+                        .thenByDescending { it.id }
+                )
+                .take(safeRecentLimit)
+                .toList()
+        }
 
         return ProtectionStats(
             blockedToday = blockedToday,
@@ -121,7 +178,7 @@ object StatsCalculator {
             blockedSms7d = blockedSms7d,
             blockedTotal7d = blockedTotal7d,
             allowedTotal7d = allowedTotal7d,
-            blockedAllTime = blockedAllTime,
+            blockedAllTime = blockedAllTime.coerceAtLeast(0),
             dailyBuckets7d = dailyBuckets7d,
             recentBlocked = recentBlocked,
         )

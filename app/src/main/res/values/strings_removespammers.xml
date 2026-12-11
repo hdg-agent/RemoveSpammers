@@ -46,7 +46,6 @@
     <string name="cat_rules">Rules</string>
     <string name="cat_online">Online</string>
     <string name="cat_app">App</string>
-    <string name="search_settings_hint">Search settings…</string>
     <string name="rcs_unavailable_note">RCS screening is not supported by Android APIs</string>
 
     <!-- Theme -->
