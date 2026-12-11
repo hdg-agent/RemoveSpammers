@@ -1,63 +1,48 @@
 ### Table of Contents
 
 - [Introduction](#introduction)
-- [Compliance with data regulations](#compliance-with-data-regulations)
-- [Third party cloud service dependencies](#third-party-cloud-service-dependencies)
-- [Android permissions requested by the application](#android-permissions-requested-by-the-application)
+- [Compliance with Data Regulations](#compliance-with-data-regulations)
+- [100% Offline & Zero-Network Guarantee](#100-offline--zero-network-guarantee)
+- [Android Permissions Requested by the Application](#android-permissions-requested-by-the-application)
 
 ## Introduction
 This privacy policy covers the use of the **RemoveSpammers** (`https://github.com/hdg-agent/RemoveSpammers`) Android application.
 
-RemoveSpammers is a derivative fork of **SpamBlocker** (`https://github.com/aj3423/SpamBlocker`), created by **aj3423** under the MIT License, and preserves all of its local-first privacy guarantees.
+RemoveSpammers is a derivative fork of **SpamBlocker** (`https://github.com/aj3423/SpamBlocker`), created by **aj3423** under the MIT License, operating entirely offline on your device.
 
-## Compliance with data regulations
+## Compliance with Data Regulations
 
-RemoveSpammers is designed to comply with [GDPR](https://commission.europa.eu/law/law-topic/data-protection_en), [HIPAA](https://www.hhs.gov/hipaa/index.html), and [CCPA](https://oag.ca.gov/privacy/ccpa/regs) privacy principles.
+RemoveSpammers is designed to comply with [GDPR](https://commission.europa.eu/law/law-topic/data-protection_en), [HIPAA](https://www.hhs.gov/hipaa/index.html), and [CCPA](https://oag.ca.gov/privacy/ccpa/regs) privacy principles:
 
-RemoveSpammers does not collect, sell, or share any personal data or usage analytics.
+* RemoveSpammers does not collect, process on external servers, sell, or share any personal data or usage analytics.
+* RemoveSpammers contains **no advertising SDK, no analytics SDK, and no telemetry library**.
+* All call history, SMS filtering rules, Naive Bayes models, and preferences stay strictly in local app storage on your device and are deleted when you clear app data or uninstall the app (unless you manually export a backup file to a folder you choose).
 
-RemoveSpammers does not contain any advertising SDK or tracking SDK.
+## 100% Offline & Zero-Network Guarantee
 
-As indirect identification data, RemoveSpammers only stores user-configured external API keys locally on the user's device and solely upon explicit user action.
+Unlike online call-lookup apps, **RemoveSpammers has zero network capability**:
 
-All external network interactions require explicit user action or explicit user configuration (all automated online workflows and API queries are disabled by default).
+* All network and Wi-Fi permissions (`INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_NETWORK_STATE`, `CHANGE_WIFI_STATE`, `NEARBY_WIFI_DEVICES`) are explicitly stripped from the merged Android manifest via `tools:node="remove"` in [`AndroidManifest.xml`](../app/src/main/AndroidManifest.xml).
+* Every CI build and GitHub Release runs [`scripts/verify_release_artifacts.sh`](../scripts/verify_release_artifacts.sh) to verify that the final `.apk` and Google Play `.aab` contain zero network permissions.
+* RemoveSpammers cannot initiate outbound connections, download remote blocklists, contact cloud caller-ID APIs, or transmit phone numbers off your device.
 
-## Third party cloud service dependencies
+## Android Permissions Requested by the Application
 
-Note that RemoveSpammers:
+RemoveSpammers __optionally__ requests only local permissions required for the screening features you enable:
 
-* Allows downloading online spam databases upon user configuration and activation, relying on external database providers chosen by the user. Downloaded databases are stored and evaluated locally on the user's device. External database hosts may log standard network connection metadata; please refer to the chosen provider's privacy policy for details.
-
-* Allows online caller phone number verification, validation, or spam reporting upon user configuration and activation, relying on external cloud services (such as API presets configured by the user). User credentials (API keys/tokens) are stored locally on the user's device and are only sent to the configured service endpoints for authentication. Please refer to each external service's privacy policy for details on how it handles request data.
-
-#### Data possibly processed by third party services
-
-No personal data is sent to or shared with RemoveSpammers maintainers or any analytics service. When optional online features are explicitly enabled by the user, third-party API endpoints contacted by the device may observe:
-1. User's credentials _(API key or token, if configured for that service)_.
-2. User's IP address.
-3. The phone number being queried or reported.
-4. Country code _(either auto-detected or set manually)_.
-5. Operating system characteristics _(inferable from TCP/TLS fingerprints or HTTP headers)_.
-
-Third-party services do not necessarily retain all of this data _(always refer to the respective service's privacy policy)_.
-
-## Android permissions requested by the application
-RemoveSpammers __optionally__ requests only the permissions required for the screening features you enable:
-
-* "INTERNET" - in order to download spam databases, query APIs, or report numbers when explicitly configured.
-* "ANSWER_PHONE_CALLS" - in order to reject, answer, and hang up calls.
-* "POST_NOTIFICATIONS" - in order to show call/SMS notifications.
-* "READ_CONTACTS" - in order to match contacts and contact groups.
-* "PACKAGE_USAGE_STATS" - in order to check recently used apps for the Recent Apps allow rule.
-* "RECEIVE_SMS" and "RECEIVE_MMS" - in order to receive and screen incoming SMS/MMS notifications.
-* "SEND_SMS" - in order to auto-reply when configured by user workflows/rules.
-* "READ_CALL_LOG" and "READ_SMS" - in order to check repeated calls and train the local Naive Bayes filter.
-* "READ_PHONE_NUMBERS" - in order to display SIM phone numbers when choosing SIM slots.
-* "READ_CALENDAR" - in order to dynamically adjust rules based on calendar events.
-* "READ_PHONE_STATE" - in order to monitor ringing state for Answer + Hang-up blocking.
-* "NOTIFICATION_ACCESS" - in order to monitor notifications from other apps for Push Alert rules.
-* "WRITE_SETTINGS" - in order to customize call ringtones.
-* "READ_LOGS" - in order to collect local logcat output when exporting a bug report.
-* "SYSTEM_ALERT_WINDOW" - in order to display a floating caller ID window.
-* "SCHEDULE_EXACT_ALARM" - in order to repeat notifications for important messages.
-* "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" - in order to ensure reliable screening when the app is restricted by battery optimization.
+* `ANSWER_PHONE_CALLS` — reject or answer-and-hang-up blocked spam calls.
+* `POST_NOTIFICATIONS` — display local call/SMS screening alerts.
+* `READ_CONTACTS` — allow calls/SMS matching saved contacts or contact groups.
+* `PACKAGE_USAGE_STATS` — detect recently used apps for the Recent Apps allow rule.
+* `RECEIVE_SMS` and `RECEIVE_MMS` — receive and screen incoming SMS/MMS locally.
+* `SEND_SMS` — send automatic local replies only if explicitly configured in user rules/workflows.
+* `READ_CALL_LOG` and `READ_SMS` — evaluate repeated-call rules and train the local Naive Bayes SMS classifier.
+* `READ_PHONE_NUMBERS` — display SIM slot numbers when filtering multi-SIM devices.
+* `READ_CALENDAR` — adjust local screening rules during calendar events if configured.
+* `READ_PHONE_STATE` — observe ringing state for Answer + Hang-up blocking.
+* `BIND_NOTIFICATION_LISTENER_SERVICE` — filter incoming message/app notifications locally for Push Alert / SMS rules.
+* `WRITE_SETTINGS` — customize local ringtones when configured by a user workflow.
+* `READ_LOGS` — collect local logcat output solely when you explicitly export a manual bug report.
+* `SYSTEM_ALERT_WINDOW` — show a local caller-info overlay when configured.
+* `SCHEDULE_EXACT_ALARM` — repeat local notification reminders if enabled.
+* `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` — keep local background screening reliable against aggressive OS battery restrictions.
