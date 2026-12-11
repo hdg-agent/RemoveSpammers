@@ -43,7 +43,7 @@
     <string name="cat_all">Tout</string>
     <string name="cat_filters">Filtres</string>
     <string name="cat_rules">Règles</string>
-    <string name="cat_online">En ligne</string>
+    <string name="cat_automation">Auto</string>
     <string name="cat_app">Appli</string>
     <string name="rcs_unavailable_note">RCS non pris en charge par Android</string>
 

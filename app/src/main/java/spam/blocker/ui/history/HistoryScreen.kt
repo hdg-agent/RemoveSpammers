@@ -74,6 +74,7 @@ import spam.blocker.ui.widgets.Str
 import spam.blocker.ui.widgets.StrokeButton
 import spam.blocker.util.LockedDebouncer
 import spam.blocker.util.TimeUtils.FreshnessColor
+import spam.blocker.util.Util
 import spam.blocker.util.spf
 import spam.blocker.widget.WidgetUpdater
 
@@ -189,11 +190,15 @@ fun HistoryScreen(
                         vm.multiSelect.value,
                     ) {
                         val appCtx = ctx.applicationContext
-                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            G.apiReportVM.table.listAll(appCtx).any {
-                                it.enabled && when (vm.forType) {
-                                    Def.ForNumber -> it.actions.firstOrNull() is InterceptCall
-                                    else -> it.actions.firstOrNull() is InterceptSms
+                        value = if (!Util.hasInternetPermission(appCtx)) {
+                            false
+                        } else {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                G.apiReportVM.table.listAll(appCtx).any {
+                                    it.enabled && when (vm.forType) {
+                                        Def.ForNumber -> it.actions.firstOrNull() is InterceptCall
+                                        else -> it.actions.firstOrNull() is InterceptSms
+                                    }
                                 }
                             }
                         }

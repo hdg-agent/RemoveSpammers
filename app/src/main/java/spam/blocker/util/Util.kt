@@ -547,6 +547,10 @@ object Util {
         }
     }
 
+    fun hasInternetPermission(ctx: Context): Boolean {
+        return ctx.checkSelfPermission(Manifest.permission.INTERNET) == PERMISSION_GRANTED
+    }
+
     fun isPackageInstalled(ctx: Context, pkgName: String): Boolean {
         val pm = ctx.packageManager
         val flags = 0
