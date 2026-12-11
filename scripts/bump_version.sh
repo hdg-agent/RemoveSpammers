@@ -6,9 +6,11 @@ GRADLE_FILE="${ROOT_DIR}/app/build.gradle.kts"
 
 usage() {
   cat <<'EOF'
-Usage: scripts/bump_version.sh <major|minor|patch|X.Y.Z> [--dry-run]
+Usage: scripts/bump_version.sh <major|minor|patch|0.X.Y|X.Y.Z> [--date YYYYMMDD] [--dry-run]
 
-Updates versionName and increments versionCode (+1) in app/build.gradle.kts.
+Updates versionName (0.X.Y / SemVer) and sets versionCode to UTC YYYYMMDD in app/build.gradle.kts.
+If the resulting YYYYMMDD is <= current versionCode (for example, multiple bumps on the same day),
+versionCode increments monotonically (+1) with a warning so Play Store upgrades remain valid.
 EOF
 }
 
@@ -17,15 +19,53 @@ if [[ $# -lt 1 ]]; then
   exit 2
 fi
 
-TARGET="$1"
+TARGET=""
+DATE_OVERRIDE=""
 DRY_RUN="false"
-if [[ "${2:-}" == "--dry-run" ]]; then
-  DRY_RUN="true"
-fi
 
-if [[ "$TARGET" == "-h" || "$TARGET" == "--help" ]]; then
-  usage
-  exit 0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --dry-run)
+      DRY_RUN="true"
+      shift
+      ;;
+    --date)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --date requires a YYYYMMDD argument" >&2
+        exit 2
+      fi
+      DATE_OVERRIDE="$2"
+      shift 2
+      ;;
+    --date=*)
+      DATE_OVERRIDE="${1#--date=}"
+      shift
+      ;;
+    -*)
+      echo "Error: unknown option '$1'" >&2
+      usage >&2
+      exit 2
+      ;;
+    *)
+      if [[ -z "$TARGET" ]]; then
+        TARGET="$1"
+      else
+        echo "Error: unexpected positional argument '$1'" >&2
+        usage >&2
+        exit 2
+      fi
+      shift
+      ;;
+  esac
+done
+
+if [[ -z "$TARGET" ]]; then
+  usage >&2
+  exit 2
 fi
 
 if [[ ! -f "$GRADLE_FILE" ]]; then
@@ -36,7 +76,7 @@ fi
 OLD_NAME="$("${ROOT_DIR}/scripts/extract_version.sh" --name)"
 OLD_CODE="$("${ROOT_DIR}/scripts/extract_version.sh" --code)"
 
-if [[ ! "$OLD_NAME" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+if [[ ! "$OLD_NAME" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
   echo "Error: current versionName '$OLD_NAME' is not X.Y.Z" >&2
   exit 1
 fi
@@ -65,7 +105,21 @@ case "$TARGET" in
     ;;
 esac
 
-NEW_CODE=$((OLD_CODE + 1))
+if [[ -n "$DATE_OVERRIDE" ]]; then
+  if [[ ! "$DATE_OVERRIDE" =~ ^[0-9]{8}$ ]]; then
+    echo "Error: --date '$DATE_OVERRIDE' must match YYYYMMDD" >&2
+    exit 2
+  fi
+  NEW_CODE="$DATE_OVERRIDE"
+else
+  NEW_CODE="$(date -u +%Y%m%d)"
+fi
+
+if (( 10#$NEW_CODE <= 10#$OLD_CODE )); then
+  NEXT_CODE=$(( 10#$OLD_CODE + 1 ))
+  echo "Warning: YYYYMMDD code '$NEW_CODE' is not greater than current '$OLD_CODE'; using monotonic code '$NEXT_CODE'." >&2
+  NEW_CODE="$NEXT_CODE"
+fi
 
 if [[ "$DRY_RUN" == "true" ]]; then
   echo "Dry run: $OLD_NAME ($OLD_CODE) -> $NEW_NAME ($NEW_CODE) [tag: v$NEW_NAME]"

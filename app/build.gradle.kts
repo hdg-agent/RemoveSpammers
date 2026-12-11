@@ -15,10 +15,11 @@ android {
 
     signingConfigs {
         create("release") {
-            enableV2Signing = false
+            enableV2Signing = true
             enableV3Signing = true
 
-            storeFile = file("../../keystore.jks")
+            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: "../../keystore.jks"
+            storeFile = file(keystorePath)
             storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
             keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
             keyAlias = System.getenv("ANDROID_KEY_ALIAS")
@@ -30,10 +31,17 @@ android {
     defaultConfig {
         minSdk = 29
         targetSdk = 36
-        versionCode = 600
-        versionName = "6.0.0"
+        versionCode = 20261211
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    bundle {
+        language {
+            // Keep all locales in the base APK so in-app language switching works in Play Store AABs.
+            enableSplit = false
+        }
     }
 
     flavorDimensions += "market"
@@ -49,8 +57,13 @@ android {
     }
 
     buildTypes {
+        val releaseSigningConfig = signingConfigs.getByName("release")
+        val hasReleaseSigning = releaseSigningConfig.storeFile?.exists() == true &&
+            !releaseSigningConfig.storePassword.isNullOrBlank() &&
+            !releaseSigningConfig.keyAlias.isNullOrBlank() &&
+            !releaseSigningConfig.keyPassword.isNullOrBlank()
 
-        // for github action only
+        // for github action & release builds
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -59,7 +72,9 @@ android {
                 "proguard-rules.pro"
             )
 
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = releaseSigningConfig
+            }
         }
         create("releaseNoR8") {
             initWith(getByName("release"))
