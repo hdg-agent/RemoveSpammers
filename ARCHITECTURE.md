@@ -76,7 +76,7 @@ RemoveSpammers enforces a strict **zero-network invariant** across all variants 
 
 ---
 
-## 4. Testing, CI, Release & Commit Conventions
+## 4. Testing, CI & Release
 
 ### Verification Commands
 ```bash
@@ -100,10 +100,3 @@ RemoveSpammers enforces a strict **zero-network invariant** across all variants 
 - **CI (`.github/workflows/ci.yml`)**: Runs R8 `:app:assembleFdroidRelease`, `:app:bundleGoogleplayRelease`, unit tests, Android Lint, and `verify_release_artifacts.sh`; publishes summaries to `$GITHUB_STEP_SUMMARY` with **0 MB** Actions artifacts retained on green runs (failure reports kept **3 days**).
 - **Signed-Only Release (`.github/workflows/release.yml`)**: Validates all 4 signing secrets before tagging/building (no debug APK fallback), verifies both signed artifacts (`--require-release --require-signed`), keeps `googleplay-release.aab` as a **1-day** Actions artifact on the run, tags `v<versionName>`, and publishes `fdroid-release.apk` + `SHA256SUMS.txt` on the GitHub Release. See [Docs/RELEASE_AND_PLAY_STORE.md](Docs/RELEASE_AND_PLAY_STORE.md).
 - **Upstream Watch (`.github/workflows/upstream-watch.yml`)**: Runs weekly (`cron: '0 8 * * 1'`) to track `aj3423/SpamBlocker` commits/releases into Step Summaries and a tracking issue without storing Actions artifacts.
-
-### Commit Convention
-Use atomic **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `ci:`, `build:`, `perf:`), ending every commit message with a blank line followed by:
-
-```text
-Co-authored-by: hdg-zero <hdg-zero@pm.me>
-```

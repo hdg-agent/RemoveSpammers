@@ -97,4 +97,4 @@ Never merge upstream `master` blindly onto `master`. Always port selectively on 
      --require-release
    ```
 5. **Update `.upstream-sync.json`**:
-   Set `baseline_commit` to the latest upstream commit reviewed/ported, update `baseline_tag` and `last_checked`, commit with Conventional Commits + trailer (`Co-authored-by: hdg-zero <hdg-zero@pm.me>`), and open a PR into `master`.
+   Set `baseline_commit` to the latest upstream commit reviewed/ported, update `baseline_tag` and `last_checked`, commit with Conventional Commits, and open a PR into `master`.
