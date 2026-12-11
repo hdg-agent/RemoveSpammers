@@ -2,6 +2,7 @@ package spam.blocker.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
@@ -26,9 +27,12 @@ import spam.blocker.ui.theme.Emerald
 import spam.blocker.ui.theme.LightMagenta
 import spam.blocker.ui.theme.MayaBlue
 import spam.blocker.ui.theme.Salmon
+import spam.blocker.ui.theme.SemanticColors
 import spam.blocker.ui.theme.SilverGrey
 import spam.blocker.ui.theme.SkyBlue
 import spam.blocker.ui.theme.Teal200
+import spam.blocker.ui.theme.ThemeMode
+import spam.blocker.ui.theme.ThemePreset
 import spam.blocker.util.TimeUtils.FreshnessColor
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -126,6 +130,9 @@ class spf { // for namespace only
             val default: Color,
             val labelId: Int,
         )  {
+            var schemeColor: Color = default
+                private set
+
             val state: MutableState<Color> = mutableStateOf(
                 Color(prefs.getInt("color_$key", default.toArgb()))
             )
@@ -138,12 +145,24 @@ class spf { // for namespace only
                 update(value)
             }
 
+            fun isCustomized(): Boolean = prefs.contains("color_$key")
+
             fun update(newColor: Color) {
                 state.value = newColor
                 prefs.edit { putInt("color_$key", newColor.toArgb()) }
             }
 
-            fun reset() = update(default)
+            fun applySchemeColor(color: Color) {
+                schemeColor = color
+                if (!isCustomized() && state.value != color) {
+                    state.value = color
+                }
+            }
+
+            fun reset() {
+                prefs.edit { remove("color_$key") }
+                state.value = schemeColor
+            }
         }
 
         fun color(
@@ -156,19 +175,59 @@ class spf { // for namespace only
             return d
         }
 
-        var textGrey by color("text", SilverGrey, R.string.normal_text)
-        var infoBlue by color("info", SkyBlue, R.string.info_feature)
-        var warning by color("warning", DarkOrange, R.string.warning)
-        var success by color("success", Emerald, R.string.success_allow)
-        var error by color("error", Salmon, R.string.error_block)
+        private val textGreyDelegate = color("text", SilverGrey, R.string.normal_text)
+        private val infoBlueDelegate = color("info", SkyBlue, R.string.info_feature)
+        private val warningDelegate = color("warning", DarkOrange, R.string.warning)
+        private val successDelegate = color("success", Emerald, R.string.success_allow)
+        private val errorDelegate = color("error", Salmon, R.string.error_block)
 
-        var priority by color("priority", LightMagenta, R.string.priority)
-        var regexFlags by color("regexFlags", Color.Magenta, R.string.regex_flags)
+        private val priorityDelegate = color("priority", LightMagenta, R.string.priority)
+        private val regexFlagsDelegate = color("regexFlags", Color.Magenta, R.string.regex_flags)
 
-        var teal200 by color("enabled", Teal200, R.string.enable)
-        var disabled by color("disabled", ColdGrey, R.string.disable)
+        private val teal200Delegate = color("enabled", Teal200, R.string.enable)
+        private val disabledDelegate = color("disabled", ColdGrey, R.string.disable)
 
-        var background by color("background", Black1E1E1E, R.string.background)
+        private val backgroundDelegate = color("background", Black1E1E1E, R.string.background)
+
+        var textGrey by textGreyDelegate
+        var infoBlue by infoBlueDelegate
+        var warning by warningDelegate
+        var success by successDelegate
+        var error by errorDelegate
+
+        var priority by priorityDelegate
+        var regexFlags by regexFlagsDelegate
+
+        var teal200 by teal200Delegate
+        var disabled by disabledDelegate
+
+        var background by backgroundDelegate
+
+        fun syncWithScheme(scheme: ColorScheme, semantic: SemanticColors) {
+            backgroundDelegate.applySchemeColor(scheme.background)
+            textGreyDelegate.applySchemeColor(scheme.onSurface)
+            infoBlueDelegate.applySchemeColor(scheme.primary)
+            teal200Delegate.applySchemeColor(scheme.primary)
+            disabledDelegate.applySchemeColor(scheme.onSurfaceVariant.copy(alpha = 0.6f))
+            successDelegate.applySchemeColor(semantic.success)
+            warningDelegate.applySchemeColor(semantic.warning)
+            errorDelegate.applySchemeColor(semantic.error)
+            priorityDelegate.applySchemeColor(scheme.tertiary)
+            regexFlagsDelegate.applySchemeColor(scheme.secondary)
+        }
+
+        fun resetAll() {
+            prefs.edit {
+                allColors.forEach { remove("color_${it.key}") }
+            }
+            allColors.forEach { it.reset() }
+        }
+    }
+
+    class ThemeOptions(ctx: Context) : SharedPref(ctx) {
+        var themeMode by str("theme_mode", ThemeMode.SYSTEM.name)
+        var useDynamicColor by bool("theme_dynamic_color", true)
+        var themePreset by str("theme_preset", ThemePreset.SHIELD_TEAL.name)
     }
 
     class Temporary(ctx: Context) : SharedPref(ctx) {

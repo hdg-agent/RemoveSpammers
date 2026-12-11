@@ -1,16 +1,35 @@
 package spam.blocker.ui.setting
 
 import android.view.ViewTreeObserver
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -22,12 +41,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import spam.blocker.G
@@ -88,7 +110,7 @@ import spam.blocker.ui.setting.regex.SmsAlert
 import spam.blocker.ui.setting.regex.SmsAlertSummary
 import spam.blocker.ui.setting.regex.SmsBomb
 import spam.blocker.ui.setting.regex.SmsBombSummary
-import spam.blocker.ui.slightDiff
+import spam.blocker.ui.thenIf
 import spam.blocker.ui.theme.White
 import spam.blocker.ui.widgets.AnimatedVisibleV
 import spam.blocker.ui.widgets.BalloonQuestionMark
@@ -97,6 +119,7 @@ import spam.blocker.ui.widgets.FabWrapper
 import spam.blocker.ui.widgets.FlowRowSpaced
 import spam.blocker.ui.widgets.GreyIcon16
 import spam.blocker.ui.widgets.NormalColumnScrollbar
+import spam.blocker.ui.widgets.ResIcon
 import spam.blocker.ui.widgets.RowVCenter
 import spam.blocker.ui.widgets.RowVCenterSpaced
 import spam.blocker.ui.widgets.SearchBox
@@ -106,7 +129,15 @@ import spam.blocker.util.Lambda
 import spam.blocker.util.Util.isFreshInstall
 import spam.blocker.util.spf
 
-const val SettingRowMinHeight = 40
+const val SettingRowMinHeight = 48
+
+private enum class SettingCategory(val labelId: Int) {
+    ALL(R.string.cat_all),
+    FILTERS(R.string.cat_filters),
+    RULES(R.string.cat_rules),
+    ONLINE(R.string.cat_online),
+    APP(R.string.cat_app),
+}
 
 @Composable
 fun SettingScreen() {
@@ -116,11 +147,21 @@ fun SettingScreen() {
     val testingTrigger = rememberSaveable { mutableStateOf(false) }
     TestDialog(testingTrigger)
 
+    var selectedCategory by rememberSaveable { mutableStateOf(SettingCategory.ALL) }
+
     // Hide FAB when scrolled to the bottom
     val scrollState = rememberScrollState()
     val bottomReached by remember {
         derivedStateOf {
             scrollState.maxValue > 0 && scrollState.value == scrollState.maxValue
+        }
+    }
+
+    var previousCategory by remember { mutableStateOf(selectedCategory) }
+    LaunchedEffect(selectedCategory) {
+        if (previousCategory != selectedCategory) {
+            previousCategory = selectedCategory
+            scrollState.scrollTo(0)
         }
     }
 
@@ -171,6 +212,19 @@ fun SettingScreen() {
             isFreshInstall(ctx) && !spfGlobal.isTestIconClicked
         )
     }
+
+    fun launchRuleTesting() {
+        checkConflicts()
+        if (priorityConflicts.isEmpty()) {
+            testingTrigger.value = true
+
+            spfGlobal.isTestIconClicked = true
+            alsoShowTestButtonLabel = false
+        } else {
+            conflictTrigger.value = true
+        }
+    }
+
     FabWrapper(
         fabRow = { positionModifier ->
             Fab(
@@ -181,229 +235,386 @@ fun SettingScreen() {
                 bgColor = if (priorityConflicts.isEmpty()) C.teal200 else C.warning,
                 modifier = positionModifier
             ) {
-                checkConflicts()
-                if (priorityConflicts.isEmpty()) {
-                    testingTrigger.value = true
-
-                    spfGlobal.isTestIconClicked = true
-                    alsoShowTestButtonLabel = false
-                } else {
-                    conflictTrigger.value = true
-                }
+                launchRuleTesting()
             }
         }
     ) {
-
-        NormalColumnScrollbar(state = scrollState) {
-            Column(
+        Column(modifier = M.fillMaxSize()) {
+            // Material 3 Header Row
+            RowVCenter(
                 modifier = M
-                    .verticalScroll(scrollState)
-                    .padding(top = 8.dp)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                // global
-                GloballyEnabled()
-
-                // quick settings
-                Section(
-                    title = Str(R.string.quick_settings),
-                    horizontalPadding = 8,
-                    isCollapsed = remember { mutableStateOf(spfSections.isQuickSettingsCollapsed) },
-                    onToggle = {
-                        spfSections.isQuickSettingsCollapsed = it
-                    },
-                    content = {
-                        Column {
-                            Contacts()
-                            Stir()
-                            SpamDB()
-                            LocalAI()
-                            RepeatedCall()
-                            Dialed()
-                            Answered()
-                            OffTime()
-                            EmergencySituation()
-                            RecentApps()
-                            MeetingMode()
-
-                            HorizontalDivider(thickness = 1.dp, color = G.palette.background.slightDiff())
-
-                            BlockType()
-                            Notification()
-                            CallerID()
-                        }
-                    },
-                    contentCollapsed = {
-                        FlowRowSpaced(4) {
-                            ContactsSummary()
-                            StirSummary()
-                            SpamDBSummary()
-                            LocalAISummary()
-                            RepeatedCallSummary()
-                            DialedSummary()
-                            AnsweredSummary()
-                            OffTimeSummary()
-                            EmergencySituationSummary()
-                            RecentAppsSummary()
-                            MeetingModeSummary()
-
-                            HorizontalDivider(modifier = M.padding(vertical = 3.dp), thickness = 1.dp, color = G.palette.background.slightDiff())
-
-                            BlockTypeSummary()
-                            NotificationSummary()
-                            CallerIDSummary()
+                RowVCenterSpaced(
+                    space = 10,
+                    modifier = M
+                        .weight(1f)
+                        .padding(end = 8.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = M.size(34.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            ResIcon(
+                                iconId = R.drawable.ic_tile,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = M.size(18.dp),
+                            )
                         }
                     }
-                )
+                    Text(
+                        text = Str(R.string.tab_rules),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
 
-                Section(
-                    title = Str(R.string.regex_settings),
-                    horizontalPadding = 8,
-                    isCollapsed = remember { mutableStateOf(spfSections.isRegexSettingsCollapsed) },
-                    onToggle = {
-                        spfSections.isRegexSettingsCollapsed = it
+                // Inline Test Rules tonal button
+                val hasConflicts = priorityConflicts.isNotEmpty()
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (hasConflicts) {
+                        C.warning.copy(alpha = 0.16f)
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
                     },
-                    content = {
-                        Column {
-                            // NumberRule / ContentRule / QuickCopy
-                            listOf<RegexViewModel>(
-                                G.NumberRuleVM,
-                                G.ContentRuleVM,
-                                G.QuickCopyRuleVM,
-                            ).forEach { vm ->
-                                vm.reloadOptions(ctx)
-                                LaunchedEffect(true) { vm.reloadDbAndOptions(ctx) }
+                    border = if (hasConflicts) {
+                        BorderStroke(0.75.dp, C.warning.copy(alpha = 0.5f))
+                    } else {
+                        null
+                    },
+                    modifier = M
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { launchRuleTesting() },
+                ) {
+                    RowVCenterSpaced(
+                        space = 6,
+                        modifier = M.padding(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        if (hasConflicts) {
+                            Box(
+                                modifier = M
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(C.warning)
+                            )
+                        }
+                        ResIcon(
+                            iconId = R.drawable.ic_tube,
+                            color = if (hasConflicts) {
+                                C.warning
+                            } else {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            },
+                            modifier = M.size(16.dp),
+                        )
+                        Text(
+                            text = Str(R.string.action_test_rule),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (hasConflicts) {
+                                C.warning
+                            } else {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
 
-                                RegexHeader(vm)
-                                AnimatedVisibleV(!vm.listCollapsed.value) {
-                                    Column {
-                                        SearchBox(vm.searchEnabled, vm.filter) {
-                                            vm.reloadDb(ctx)
+            // Horizontal scrollable Category Filter Chips
+            Row(
+                modifier = M
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SettingCategory.entries.forEach { category ->
+                    val selected = selectedCategory == category
+                    FilterChip(
+                        selected = selected,
+                        onClick = { selectedCategory = category },
+                        label = {
+                            Text(
+                                text = Str(category.labelId),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                            )
+                        },
+                        leadingIcon = if (selected) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    modifier = M.size(16.dp),
+                                )
+                            }
+                        } else null,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = selected,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant,
+                            selectedBorderColor = Color.Transparent,
+                        ),
+                    )
+                }
+            }
+
+            NormalColumnScrollbar(
+                state = scrollState,
+                modifier = M.weight(1f),
+            ) {
+                Column(
+                    modifier = M
+                        .fillMaxWidth()
+                        .verticalScroll(scrollState)
+                        .padding(top = 4.dp)
+                ) {
+                    if (selectedCategory == SettingCategory.ALL || selectedCategory == SettingCategory.FILTERS) {
+                        // global
+                        GloballyEnabled()
+
+                        // quick settings
+                        Section(
+                            title = Str(R.string.quick_settings),
+                            iconId = R.drawable.ic_filter,
+                            horizontalPadding = 8,
+                            isCollapsed = remember { mutableStateOf(spfSections.isQuickSettingsCollapsed) },
+                            onToggle = {
+                                spfSections.isQuickSettingsCollapsed = it
+                            },
+                            content = {
+                                Column {
+                                    Contacts()
+                                    Stir()
+                                    SpamDB()
+                                    LocalAI()
+                                    RepeatedCall()
+                                    Dialed()
+                                    Answered()
+                                    OffTime()
+                                    EmergencySituation()
+                                    RecentApps()
+                                    MeetingMode()
+
+                                    HorizontalDivider(
+                                        thickness = 0.75.dp,
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                                        modifier = M.padding(vertical = 4.dp),
+                                    )
+
+                                    BlockType()
+                                    Notification()
+                                    CallerID()
+                                }
+                            },
+                            contentCollapsed = {
+                                FlowRowSpaced(4) {
+                                    ContactsSummary()
+                                    StirSummary()
+                                    SpamDBSummary()
+                                    LocalAISummary()
+                                    RepeatedCallSummary()
+                                    DialedSummary()
+                                    AnsweredSummary()
+                                    OffTimeSummary()
+                                    EmergencySituationSummary()
+                                    RecentAppsSummary()
+                                    MeetingModeSummary()
+
+                                    HorizontalDivider(
+                                        modifier = M.padding(vertical = 3.dp),
+                                        thickness = 0.75.dp,
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                                    )
+
+                                    BlockTypeSummary()
+                                    NotificationSummary()
+                                    CallerIDSummary()
+                                }
+                            }
+                        )
+                    }
+
+                    if (selectedCategory == SettingCategory.ALL || selectedCategory == SettingCategory.RULES) {
+                        Section(
+                            title = Str(R.string.regex_settings),
+                            iconId = R.drawable.ic_regex,
+                            horizontalPadding = 8,
+                            isCollapsed = remember { mutableStateOf(spfSections.isRegexSettingsCollapsed) },
+                            onToggle = {
+                                spfSections.isRegexSettingsCollapsed = it
+                            },
+                            content = {
+                                Column {
+                                    // NumberRule / ContentRule / QuickCopy
+                                    listOf<RegexViewModel>(
+                                        G.NumberRuleVM,
+                                        G.ContentRuleVM,
+                                        G.QuickCopyRuleVM,
+                                    ).forEach { vm ->
+                                        vm.reloadOptions(ctx)
+                                        LaunchedEffect(true) { vm.reloadDbAndOptions(ctx) }
+
+                                        RegexHeader(vm)
+                                        AnimatedVisibleV(!vm.listCollapsed.value) {
+                                            Column {
+                                                SearchBox(vm.searchEnabled, vm.filter) {
+                                                    vm.reloadDb(ctx)
+                                                }
+                                                RegexList(vm)
+                                            }
                                         }
-                                        RegexList(vm)
+                                    }
+
+                                    // Push Alert
+                                    LaunchedEffect(true) { PushAlertViewModel.reloadDbAndOptions(ctx) }
+                                    PushAlertHeader()
+                                    AnimatedVisibleV(!PushAlertViewModel.listCollapsed.value) {
+                                        PushAlertList()
+                                    }
+
+                                    // SMS Alert
+                                    SmsAlert()
+
+                                    // SMS Bomb
+                                    SmsBomb()
+                                }
+                            },
+                            contentCollapsed = {
+                                FlowRowSpaced(4) {
+                                    RegexSummary(G.NumberRuleVM)
+                                    RegexSummary(G.ContentRuleVM)
+                                    RegexSummary(G.QuickCopyRuleVM)
+                                    PushAlertSummary(PushAlertViewModel)
+                                    SmsAlertSummary()
+                                    SmsBombSummary()
+                                }
+                            }
+                        )
+                    }
+
+                    if (selectedCategory == SettingCategory.ALL || selectedCategory == SettingCategory.ONLINE) {
+                        // Instant Query
+                        Section(
+                            title = Str(R.string.instant_query),
+                            iconId = R.drawable.ic_find,
+                            horizontalPadding = 8,
+                            isCollapsed = remember { mutableStateOf(spfSections.isInstantQueryCollapsed) },
+                            onToggle = {
+                                spfSections.isInstantQueryCollapsed = it
+                            },
+                            content = {
+                                Column {
+                                    // Api Query list
+                                    LaunchedEffect(true) { G.apiQueryVM.reloadDb(ctx) }
+                                    ApiHeader(G.apiQueryVM, ApiQueryPresets)
+                                    AnimatedVisibleV(!G.apiQueryVM.listCollapsed.value) {
+                                        ApiList(G.apiQueryVM)
                                     }
                                 }
+                            },
+                            contentCollapsed = {
+                                ApiSummary(G.apiQueryVM)
                             }
+                        )
 
-                            // Push Alert
-                            LaunchedEffect(true) { PushAlertViewModel.reloadDbAndOptions(ctx) }
-                            PushAlertHeader()
-                            AnimatedVisibleV(!PushAlertViewModel.listCollapsed.value) {
-                                PushAlertList()
-                            }
-
-                            // SMS Alert
-                            SmsAlert()
-
-                            // SMS Bomb
-                            SmsBomb()
-                        }
-                    },
-                    contentCollapsed = {
-                        FlowRowSpaced(4) {
-                            RegexSummary(G.NumberRuleVM)
-                            RegexSummary(G.ContentRuleVM)
-                            RegexSummary(G.QuickCopyRuleVM)
-                            PushAlertSummary(PushAlertViewModel)
-                            SmsAlertSummary()
-                            SmsBombSummary()
-                        }
-                    }
-                )
-
-                // Instant Query
-                Section(
-                    title = Str(R.string.instant_query),
-                    horizontalPadding = 8,
-                    isCollapsed = remember { mutableStateOf(spfSections.isInstantQueryCollapsed) },
-                    onToggle = {
-                        spfSections.isInstantQueryCollapsed = it
-                    },
-                    content = {
-                        Column {
-                            // Api Query list
-                            LaunchedEffect(true) { G.apiQueryVM.reloadDb(ctx) }
-                            ApiHeader(G.apiQueryVM, ApiQueryPresets)
-                            AnimatedVisibleV(!G.apiQueryVM.listCollapsed.value) {
-                                ApiList(G.apiQueryVM)
-                            }
-                        }
-                    },
-                    contentCollapsed = {
-                        ApiSummary(G.apiQueryVM)
-                    }
-                )
-
-                // Report Number
-                Section(
-                    title = Str(R.string.report_number),
-                    horizontalPadding = 8,
-                    isCollapsed = remember { mutableStateOf(spfSections.isReportNumberCollapsed) },
-                    onToggle = {
-                        spfSections.isReportNumberCollapsed = it
-                    },
-                    content = {
-                        Column {
-                            // Api Report list
-                            LaunchedEffect(true) { G.apiReportVM.reloadDb(ctx) }
-                            ApiHeader(G.apiReportVM, ApiReportPresets)
-                            AnimatedVisibleV(!G.apiReportVM.listCollapsed.value) {
-                                ApiList(G.apiReportVM)
-                            }
-                        }
-                    },
-                    contentCollapsed = {
-                        ApiSummary(G.apiReportVM)
-                    }
-                )
-
-                // Automation
-                Section(
-                    title = Str(R.string.automation),
-                    horizontalPadding = 8,
-                    isCollapsed = remember { mutableStateOf(spfSections.isAutomationCollapsed) },
-                    content = {
-                        Column {
-                            // Bot list
-                            LaunchedEffect(true) { G.botVM.reload(ctx) }
-                            BotHeader(G.botVM)
-                            AnimatedVisibleV(!G.botVM.listCollapsed.value) {
-                                BotList()
-                            }
-                        }
-                    },
-                    contentCollapsed = {
-                        BotSummary(G.botVM)
-                    },
-                    onToggle = {
-                        spfSections.isAutomationCollapsed = it
-                    }
-                )
-
-                // Miscellaneous
-                Section(
-                    title = Str(R.string.miscellaneous),
-                    horizontalPadding = 8,
-                    isCollapsed = remember { mutableStateOf(spfSections.isMiscCollapsed) },
-                    onToggle = {
-                        spfSections.isMiscCollapsed = it
-                    },
-                    content = {
-                        Column {
-                            Language()
-                            Theme()
-                            BackupRestore()
-                            SettingRow {
-                                RowVCenterSpaced(8) {
-                                    FAQ()
-                                    About()
+                        // Report Number
+                        Section(
+                            title = Str(R.string.report_number),
+                            iconId = R.drawable.ic_upload_to_cloud,
+                            horizontalPadding = 8,
+                            isCollapsed = remember { mutableStateOf(spfSections.isReportNumberCollapsed) },
+                            onToggle = {
+                                spfSections.isReportNumberCollapsed = it
+                            },
+                            content = {
+                                Column {
+                                    // Api Report list
+                                    LaunchedEffect(true) { G.apiReportVM.reloadDb(ctx) }
+                                    ApiHeader(G.apiReportVM, ApiReportPresets)
+                                    AnimatedVisibleV(!G.apiReportVM.listCollapsed.value) {
+                                        ApiList(G.apiReportVM)
+                                    }
                                 }
+                            },
+                            contentCollapsed = {
+                                ApiSummary(G.apiReportVM)
                             }
-                        }
-                    },
-                    contentCollapsed = {
-                        VersionSummary()
+                        )
+
+                        // Automation
+                        Section(
+                            title = Str(R.string.automation),
+                            iconId = R.drawable.ic_workflow,
+                            horizontalPadding = 8,
+                            isCollapsed = remember { mutableStateOf(spfSections.isAutomationCollapsed) },
+                            content = {
+                                Column {
+                                    // Bot list
+                                    LaunchedEffect(true) { G.botVM.reload(ctx) }
+                                    BotHeader(G.botVM)
+                                    AnimatedVisibleV(!G.botVM.listCollapsed.value) {
+                                        BotList()
+                                    }
+                                }
+                            },
+                            contentCollapsed = {
+                                BotSummary(G.botVM)
+                            },
+                            onToggle = {
+                                spfSections.isAutomationCollapsed = it
+                            }
+                        )
                     }
-                )
+
+                    if (selectedCategory == SettingCategory.ALL || selectedCategory == SettingCategory.APP) {
+                        // Miscellaneous
+                        Section(
+                            title = Str(R.string.miscellaneous),
+                            iconId = R.drawable.ic_settings,
+                            horizontalPadding = 8,
+                            isCollapsed = remember { mutableStateOf(spfSections.isMiscCollapsed) },
+                            onToggle = {
+                                spfSections.isMiscCollapsed = it
+                            },
+                            content = {
+                                Column {
+                                    Language()
+                                    Theme()
+                                    BackupRestore()
+                                    SettingRow {
+                                        RowVCenterSpaced(8) {
+                                            FAQ()
+                                            About()
+                                        }
+                                    }
+                                }
+                            },
+                            contentCollapsed = {
+                                VersionSummary()
+                            }
+                        )
+                    }
+
+                    Spacer(modifier = M.height(80.dp))
+                }
             }
         }
     }
@@ -434,9 +645,10 @@ fun SettingLabel(
         text = stringResource(id = labelId),
         modifier = modifier,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         fontSize = 16.sp,
         fontWeight = FontWeight.Medium,
-        color = color ?: G.palette.infoBlue,
+        color = color ?: MaterialTheme.colorScheme.onSurface,
     )
 }
 
@@ -465,10 +677,10 @@ fun LabeledRow(
 
     SettingRow(
         modifier = modifier
-            .clickable {
-                // 1. expand/collapse
-                if (toggleCollapse != null)
-                    toggleCollapse()
+            .thenIf(toggleCollapse != null) {
+                clickable {
+                    toggleCollapse?.invoke()
+                }
             }
             .padding(horizontal = paddingHorizontal.dp),
     ) {

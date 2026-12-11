@@ -1,0 +1,87 @@
+<resources>
+    <!-- Navigation Tabs -->
+    <string name="tab_home">Accueil</string>
+    <string name="tab_calls">Appels</string>
+    <string name="tab_sms">SMS</string>
+    <string name="tab_rules">Règles</string>
+
+    <!-- Dashboard -->
+    <string name="protection_active">Protection active</string>
+    <string name="protection_paused">Protection en pause</string>
+    <string name="protection_status_desc_on">Appels et SMS filtrés en temps réel</string>
+    <string name="protection_status_desc_off">Filtrage en pause — appels et SMS autorisés</string>
+    <string name="blocked_today">Bloqués auj.</string>
+    <string name="blocked_7d">Bloqués (7 j)</string>
+    <string name="blocked_calls">Appels bloqués</string>
+    <string name="blocked_sms">SMS bloqués</string>
+    <string name="active_rules">Règles actives</string>
+    <string name="spam_db_entries">Entrées spam</string>
+    <string name="activity_7d">Activité (7 j)</string>
+    <string name="quick_actions">Actions rapides</string>
+    <string name="action_test_rule">Tester</string>
+    <string name="action_quick_block">Bloquer</string>
+    <string name="action_appearance">Thème</string>
+    <string name="action_backup">Sauvegarde</string>
+    <string name="recent_blocked">Bloqués récents</string>
+    <string name="no_blocked_yet">Aucun blocage récent</string>
+    <string name="see_all">Tout voir</string>
+    <string name="quick_block_title">Blocage rapide</string>
+    <string name="quick_block_hint">Numéro ou motif regex</string>
+    <string name="quick_block_added">Règle ajoutée</string>
+
+    <!-- History -->
+    <string name="filter_all">Tout</string>
+    <string name="filter_blocked">Bloqués</string>
+    <string name="filter_allowed">Autorisés</string>
+    <string name="empty_calls_title">Aucun appel</string>
+    <string name="empty_calls_desc">Les appels filtrés s\'afficheront ici</string>
+    <string name="empty_sms_title">Aucun SMS</string>
+    <string name="empty_sms_desc">Les SMS filtrés s\'afficheront ici</string>
+    <string name="selected_count_short">%d sél.</string>
+
+    <!-- Settings -->
+    <string name="cat_all">Tout</string>
+    <string name="cat_filters">Filtres</string>
+    <string name="cat_rules">Règles</string>
+    <string name="cat_online">En ligne</string>
+    <string name="cat_app">Appli</string>
+    <string name="search_settings_hint">Rechercher…</string>
+    <string name="rcs_unavailable_note">RCS non pris en charge par Android</string>
+
+    <!-- Theme -->
+    <string name="theme_mode">Mode</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="dynamic_color">Couleur dynamique</string>
+    <string name="dynamic_color_desc">Adapter aux couleurs du fond d\'écran (Material You)</string>
+    <string name="theme_presets">Thèmes</string>
+    <string name="preset_shield_teal">Sarcelle</string>
+    <string name="preset_midnight_indigo">Indigo</string>
+    <string name="preset_emerald_guard">Émeraude</string>
+    <string name="preset_crimson_defense">Cramoisi</string>
+    <string name="preset_slate_minimal">Ardoise</string>
+    <string name="advanced_colors">Couleurs avancées</string>
+    <string name="reset_all_colors">Tout réinit.</string>
+
+    <!-- About -->
+    <string name="based_on_spamblocker">Basé sur SpamBlocker</string>
+    <string name="license_mit">Licence MIT</string>
+    <string name="upstream_project">Projet d\'origine</string>
+    <string name="original_author_credit">Créé par aj3423</string>
+    <string name="removespammers_tagline">Bouclier moderne anti-spam appels et SMS</string>
+
+    <!-- Widgets -->
+    <string name="widget_toggle_name">Protection</string>
+    <string name="widget_toggle_desc">Basculer le filtrage et voir les blocages du jour</string>
+    <string name="widget_stats_name">Stats filtrage</string>
+    <string name="widget_stats_desc">Résumé sur 7 jours des appels et SMS bloqués</string>
+    <string name="widget_recent_name">Bloqués récents</string>
+    <string name="widget_recent_desc">Liste des derniers appels et SMS bloqués</string>
+    <string name="widget_tap_toggle">Toucher pour basculer</string>
+    <string name="widget_no_recent">Aucun blocage récent</string>
+    <string name="widget_calls_short">Appels</string>
+    <string name="widget_sms_short">SMS</string>
+    <string name="widget_today_short">Auj.</string>
+</resources>

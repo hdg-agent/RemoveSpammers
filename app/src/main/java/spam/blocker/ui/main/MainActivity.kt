@@ -1,14 +1,17 @@
 package spam.blocker.ui.main
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -20,22 +23,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
-import kotlinx.coroutines.Dispatchers
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.coroutines.Dispatchers.IO
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import spam.blocker.BuildConfig
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.def.Def
 import spam.blocker.ui.M
+import spam.blocker.ui.dashboard.DashboardScreen
 import spam.blocker.ui.history.HistoryOptions.showHistoryBlocked
 import spam.blocker.ui.history.HistoryOptions.showHistoryPassed
 import spam.blocker.ui.history.HistoryScreen
-import spam.blocker.ui.isLight
 import spam.blocker.ui.setting.SettingScreen
 import spam.blocker.ui.theme.AppTheme
 import spam.blocker.ui.widgets.BottomBar
@@ -53,12 +53,19 @@ import spam.blocker.ui.widgets.TabItem
 import spam.blocker.util.Launcher
 import spam.blocker.util.Util
 import spam.blocker.util.spf
-import kotlin.time.Duration.Companion.milliseconds
 
 
 class MainActivity : ComponentActivity() {
 
+    private val validTabRoutes = setOf(
+        Def.DASHBOARD_TAB_ROUTE,
+        Def.CALL_TAB_ROUTE,
+        Def.SMS_TAB_ROUTE,
+        Def.SETTING_TAB_ROUTE,
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         enableEdgeToEdge()
 
         super.onCreate(savedInstanceState)
@@ -78,14 +85,19 @@ class MainActivity : ComponentActivity() {
         // language
         Util.setLocale(ctx, spf.language)
 
-        val lastTab = spf.activeTab
+        val deepLinkTab = intent?.getStringExtra(Def.EXTRA_OPEN_TAB)
+            ?.takeIf { it in validTabRoutes }
+        val lastTab = deepLinkTab ?: resolveSavedTab(spf)
+        if (deepLinkTab != null) {
+            spf.activeTab = deepLinkTab
+        }
 
         G.bottomBarVM = BottomBarViewModel(
             onTabSelected = { spf.activeTab = it },
             onTabReSelected = {
                 when (it) {
-                    Def.CALL_TAB_ROUTE -> {Launcher.launchCallApp(this)}
-                    Def.SMS_TAB_ROUTE -> {Launcher.launchSMSApp(this)}
+                    Def.CALL_TAB_ROUTE -> Launcher.launchCallApp(this)
+                    Def.SMS_TAB_ROUTE -> Launcher.launchSMSApp(this)
                 }
             },
             onTabLeave = {
@@ -96,8 +108,17 @@ class MainActivity : ComponentActivity() {
             },
             tabItems = listOf(
                 TabItem(
+                    route = Def.DASHBOARD_TAB_ROUTE,
+                    label = ctx.resources.getString(R.string.tab_home),
+                    icon = R.drawable.ic_tile,
+                    isSelected = mutableStateOf(lastTab == Def.DASHBOARD_TAB_ROUTE),
+                    badgeText = { null },
+                ) {
+                    DashboardScreen(onNavigateTab = { selectTab(it) })
+                },
+                TabItem(
                     route = Def.CALL_TAB_ROUTE,
-                    label = ctx.resources.getString(R.string.call),
+                    label = ctx.resources.getString(R.string.tab_calls),
                     icon = R.drawable.ic_call,
                     isSelected = mutableStateOf(lastTab == Def.CALL_TAB_ROUTE),
                     badgeText = {
@@ -109,7 +130,7 @@ class MainActivity : ComponentActivity() {
                 },
                 TabItem(
                     route = Def.SMS_TAB_ROUTE,
-                    label = ctx.resources.getString(R.string.sms),
+                    label = ctx.resources.getString(R.string.tab_sms),
                     icon = R.drawable.ic_sms,
                     isSelected = mutableStateOf(lastTab == Def.SMS_TAB_ROUTE),
                     badgeText = {
@@ -121,7 +142,7 @@ class MainActivity : ComponentActivity() {
                 },
                 TabItem(
                     route = Def.SETTING_TAB_ROUTE,
-                    label = ctx.resources.getString(R.string.setting),
+                    label = ctx.resources.getString(R.string.tab_rules),
                     icon = R.drawable.ic_settings,
                     isSelected = mutableStateOf(lastTab == Def.SETTING_TAB_ROUTE),
                     badgeText = { null },
@@ -133,10 +154,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             AppTheme {
-                // fix white statusbar text when forced to white theme
-                WindowCompat.getInsetsController(window, LocalView.current)
-                    .isAppearanceLightStatusBars = G.palette.background.isLight()
-
                 // Prepare for the permission launcher
                 G.permissionChain.Compose()
 
@@ -151,9 +168,38 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra(Def.EXTRA_OPEN_TAB)
+            ?.takeIf { it in validTabRoutes }
+            ?.let { selectTab(it) }
+    }
+
+    private fun resolveSavedTab(spfGlobal: spf.Global): String {
+        if (!spfGlobal.prefs.contains("active_tab")) {
+            return Def.DASHBOARD_TAB_ROUTE
+        }
+        return spfGlobal.activeTab.takeIf { it in validTabRoutes }
+            ?: Def.DASHBOARD_TAB_ROUTE
+    }
+
+    private fun selectTab(route: String) {
+        val targetRoute = if (route in validTabRoutes) route else Def.DASHBOARD_TAB_ROUTE
+        val vm = G.bottomBarVM
+        val currentRoute = vm.tabItems.firstOrNull { it.isSelected.value }?.route
+        if (currentRoute == targetRoute) {
+            return
+        }
+        currentRoute?.let { vm.onTabLeave(it) }
+        vm.tabItems.forEach { tab ->
+            tab.isSelected.value = tab.route == targetRoute
+        }
+        vm.onTabSelected(targetRoute)
+    }
+
     @Composable
     private fun Main() {
-        val C = G.palette
         val ctx = LocalContext.current
 
         // Load all records to show unread badge in the bottom bar.
@@ -166,13 +212,17 @@ class MainActivity : ComponentActivity() {
 
         // An extra surface to make the top-status-bar and bottom-system-bar
         //   to be the same color as the app background.
-        Surface(modifier = M.fillMaxSize()) {
+        Surface(
+            modifier = M.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+        ) {
             Scaffold(
                 modifier = M
                     .fillMaxSize()
                     .systemBarsPadding(), // fix bottom-bar behind system-bar
+                containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = {
-                    SnackbarHost(hostState = SnackBar.state) { // customize color
+                    SnackbarHost(hostState = SnackBar.state) {
                         LeftDeleteSwipeWrapper(
                             left = SwipeInfo(
                                 onSwipe = {
@@ -183,9 +233,9 @@ class MainActivity : ComponentActivity() {
                         ) {
                             Snackbar(
                                 modifier = M.padding(horizontal = 10.dp),
-                                containerColor = C.infoBlue,
-                                contentColor = C.background,
-                                actionColor = C.background,
+                                containerColor = MaterialTheme.colorScheme.inverseSurface,
+                                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                actionColor = MaterialTheme.colorScheme.inversePrimary,
                                 snackbarData = it
                             )
                         }
@@ -200,10 +250,19 @@ class MainActivity : ComponentActivity() {
                         .padding(scaffoldPadding)
                         .fillMaxSize()
                 ) {
-                    G.bottomBarVM.tabItems.forEach {
-                        if (it.isSelected.value) {
-                            it.content()
-                        }
+                    val activeRoute = G.bottomBarVM.tabItems
+                        .firstOrNull { it.isSelected.value }
+                        ?.route
+                        ?: Def.DASHBOARD_TAB_ROUTE
+
+                    Crossfade(
+                        targetState = activeRoute,
+                        label = "main_tab",
+                    ) { route ->
+                        G.bottomBarVM.tabItems
+                            .firstOrNull { it.route == route }
+                            ?.content
+                            ?.invoke()
                     }
                 }
             }

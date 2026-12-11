@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
@@ -24,16 +25,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import spam.blocker.G
 import spam.blocker.ui.M
-import spam.blocker.ui.lighten
 import spam.blocker.ui.maxScreenHeight
 import spam.blocker.ui.screenWidthDp
 import spam.blocker.util.Lambda
 import kotlin.math.min
 
-const val PopupPaddingHorizontal = 16
-const val PopupPaddingVertical = 16
+const val PopupPaddingHorizontal = 20
+const val PopupPaddingVertical = 20
 const val PopupScrollVPadding = 4
 
 data class PopupSize(
@@ -86,10 +85,10 @@ fun PopupDialog(
         ) {
             // Disable the dialog background dim effect.
             // Enable this when taking screenshots..
-            if (transparentBackground)
-                (LocalView.current.parent as DialogWindowProvider).window.setDimAmount(0.0f)
+            if (transparentBackground) {
+                (LocalView.current.parent as? DialogWindowProvider)?.window?.setDimAmount(0.0f)
+            }
 
-            val C = G.palette
             val scrollState = rememberScrollState()
 
             Card(
@@ -101,11 +100,15 @@ fun PopupDialog(
                         max = popupSize?.maxWidth(screenWidthDp())?.dp ?: Dp.Unspecified,
                     )
                     .imePadding(), // preserve padding for IME, show the scroll bar when IME appears
-                border = BorderStroke(1.dp, color = C.background.lighten(0.1f)),
-                colors = CardDefaults.cardColors(
-                    containerColor = G.palette.background,
+                border = BorderStroke(
+                    width = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 ),
-                shape = RoundedCornerShape(4.dp)
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                shape = RoundedCornerShape(28.dp),
             ) {
                 Column(
                     modifier = M.padding(
@@ -150,7 +153,7 @@ fun PopupDialog(
                     buttons?.let {
                         RowVCenter(
                             horizontalArrangement = Arrangement.End,
-                            modifier = M.align(Alignment.End).padding(top = 6.dp)
+                            modifier = M.align(Alignment.End).padding(top = 8.dp)
                         ) {
                             buttons()
                         }
@@ -160,4 +163,3 @@ fun PopupDialog(
         }
     }
 }
-

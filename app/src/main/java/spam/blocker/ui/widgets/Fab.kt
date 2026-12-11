@@ -1,18 +1,21 @@
 package spam.blocker.ui.widgets
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,11 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import spam.blocker.ui.M
+import spam.blocker.ui.isLight
 import spam.blocker.util.Lambda
 
-// The builtin FloatingActionButton is not customizable.
 @Composable
 fun Fab(
     modifier: Modifier = Modifier,
@@ -33,44 +35,60 @@ fun Fab(
     iconId: Int,
     bgColor: Color,
     iconColor: Color = Color.White,
-    iconSize: Int = 40,
+    iconSize: Int = 24,
     onClick: Lambda,
 ) {
-    // Animate show/hide
+    val resolvedIconColor = if (iconColor == Color.White && bgColor.isLight()) {
+        Color(0xFF0B131A)
+    } else {
+        iconColor
+    }
+    val shape = RoundedCornerShape(16.dp)
+    val elevation = FloatingActionButtonDefaults.elevation(
+        defaultElevation = 4.dp,
+        pressedElevation = 6.dp,
+    )
+
     AnimatedVisibility(
         modifier = modifier,
         visible = visible,
-        enter = slideInVertically(initialOffsetY = { it }),
-        exit = slideOutVertically(targetOffsetY = { it })
+        enter = scaleIn(initialScale = 0.8f) + fadeIn(),
+        exit = scaleOut(targetScale = 0.8f) + fadeOut(),
     ) {
-        Card(
-            elevation = CardDefaults.elevatedCardElevation(4.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = bgColor
-            ),
-            modifier = Modifier
-                .wrapContentSize()
-                .clickable {
-                    onClick()
-                }
-        ) {
-            Box(
-                modifier = Modifier.wrapContentSize().padding(4.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                RowVCenterSpaced(2, modifier = M.wrapContentSize().align(Alignment.Center)) {
-
+        if (text != null) {
+            ExtendedFloatingActionButton(
+                onClick = onClick,
+                shape = shape,
+                containerColor = bgColor,
+                contentColor = resolvedIconColor,
+                elevation = elevation,
+                icon = {
                     Icon(
-                        modifier = M
-                            .size(iconSize.dp),
-                        tint = iconColor,
+                        modifier = M.size(iconSize.dp),
                         painter = painterResource(id = iconId),
-                        contentDescription = ""
+                        contentDescription = text,
                     )
-                    text?.let {
-                        Text(text = it, color = iconColor, fontSize = 16.sp)
-                    }
-                }
+                },
+                text = {
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                },
+            )
+        } else {
+            FloatingActionButton(
+                onClick = onClick,
+                shape = shape,
+                containerColor = bgColor,
+                contentColor = resolvedIconColor,
+                elevation = elevation,
+            ) {
+                Icon(
+                    modifier = M.size(iconSize.dp),
+                    painter = painterResource(id = iconId),
+                    contentDescription = "",
+                )
             }
         }
     }
@@ -78,7 +96,7 @@ fun Fab(
 
 @Composable
 fun FabWrapper(
-    fabRow : @Composable BoxScope.(Modifier)->Unit,
+    fabRow: @Composable BoxScope.(Modifier) -> Unit,
     content: @Composable () -> Unit,
 ) {
     Box(modifier = M.fillMaxSize()) {

@@ -1,6 +1,7 @@
 package spam.blocker.ui.widgets
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ fun GreyLabel(
         overflow = overflow,
     )
 }
+
 // Multi line
 @Composable
 fun GreyText(
@@ -59,9 +61,11 @@ fun GreyText(
 fun SummaryLabel(
     text: String,
 ) {
-    GreyLabel(
+    Text(
         text = text,
+        color = G.palette.textGrey.copy(alpha = 0.80f),
         fontSize = 13.sp,
+        lineHeight = 17.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -90,8 +94,12 @@ fun PriorityLabel(
     priority: Int,
     color: Color = G.palette.priority
 ) {
-    RowVCenter {
+    RowVCenterSpaced(2) {
         ResIcon(R.drawable.ic_priority, color = color, modifier = M.size(14.dp))
-        Text(text = "$priority", color = color)
+        Text(
+            text = "$priority",
+            color = color,
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
 }

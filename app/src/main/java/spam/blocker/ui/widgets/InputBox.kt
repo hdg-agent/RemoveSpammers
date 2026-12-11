@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
@@ -80,7 +82,7 @@ private fun InputBox(
     readOnly: Boolean = false,
     textStyle: TextStyle = TextStyle(
         color = G.palette.textGrey,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
     ),
     maxTextLength: Int? = null,
     label: @Composable (() -> Unit)? = null,
@@ -97,19 +99,23 @@ private fun InputBox(
     singleLine: Boolean = true,
     maxLines: Int = if (singleLine) 1 else 10,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    shape: Shape = OutlinedTextFieldDefaults.shape,
+    shape: Shape = RoundedCornerShape(14.dp),
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(
+        // container
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.5f),
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.3f),
+
         // leading icon
-        focusedLeadingIconColor = G.palette.disabled,
-        unfocusedLeadingIconColor = G.palette.disabled.copy(alpha = 0.9f),
+        focusedLeadingIconColor = G.palette.infoBlue,
+        unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
 
         // label
         focusedLabelColor = G.palette.infoBlue,
-        unfocusedLabelColor = G.palette.disabled.copy(alpha = 0.9f),
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
 
         // border
         focusedBorderColor = G.palette.infoBlue,
-        unfocusedBorderColor = G.palette.textGrey,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
 
         // error
         errorBorderColor = G.palette.error,
@@ -185,12 +191,12 @@ private fun InputBox(
                     interactionSource = interactionSource,
                     colors = colors,
                     container = {
-                        OutlinedTextFieldDefaults.ContainerBox(
-                            enabled,
-                            isError,
-                            interactionSource,
-                            colors,
-                            shape
+                        OutlinedTextFieldDefaults.Container(
+                            enabled = enabled,
+                            isError = isError,
+                            interactionSource = interactionSource,
+                            colors = colors,
+                            shape = shape,
                         )
                     }
                 )

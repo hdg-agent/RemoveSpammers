@@ -1,58 +1,63 @@
 ### Table of Contents
 
+- [Introduction](#introduction)
+- [Compliance with data regulations](#compliance-with-data-regulations)
+- [Third party cloud service dependencies](#third-party-cloud-service-dependencies)
+- [Android permissions requested by the application](#android-permissions-requested-by-the-application)
+
 ## Introduction
-This privacy policy covers the use of the 'SpamBlocker' (https://github.com/aj3423/SpamBlocker) Android application.
+This privacy policy covers the use of the **RemoveSpammers** (`https://github.com/hdg-agent/RemoveSpammers`) Android application.
+
+RemoveSpammers is a derivative fork of **SpamBlocker** (`https://github.com/aj3423/SpamBlocker`), created by **aj3423** under the MIT License, and preserves all of its local-first privacy guarantees.
 
 ## Compliance with data regulations
 
-SpamBlocker is [GDPR](https://commission.europa.eu/law/law-topic/data-protection_en?), [HIPAA](https://www.hhs.gov/hipaa/index.html) and [CCPA](https://oag.ca.gov/privacy/ccpa/regs) privacy regulations compliant.
+RemoveSpammers is designed to comply with [GDPR](https://commission.europa.eu/law/law-topic/data-protection_en), [HIPAA](https://www.hhs.gov/hipaa/index.html), and [CCPA](https://oag.ca.gov/privacy/ccpa/regs) privacy principles.
 
-SpamBlocker does not collect  or share any personal data or usage analytics.
+RemoveSpammers does not collect, sell, or share any personal data or usage analytics.
 
-SpamBlocker does not contain any advertising sdk, nor tracker .
+RemoveSpammers does not contain any advertising SDK or tracking SDK.
 
-As indirect identification data,
-SpamBlocker only stores external API keys, only upon user action and stored only on the user's device.
+As indirect identification data, RemoveSpammers only stores user-configured external API keys locally on the user's device and solely upon explicit user action.
 
-All external interactions require user action (pressing a button at least) unless explicitly configured (by the user) to automatically do so, which is always disabled by default.
+All external network interactions require explicit user action or explicit user configuration (all automated online workflows and API queries are disabled by default).
 
 ## Third party cloud service dependencies
 
-Note that SpamBlocker:
+Note that RemoveSpammers:
 
-* Allows online database(s) downloading, upon user activation and is set for, relying on any external database service. Database(s) downloaded are stored and used locally on the user’s device. Optionally, this service(s) may store user information(s) and data(s) allowing identification. Please refer to the service's privacy policy for detailed information on how they handle user data.
+* Allows downloading online spam databases upon user configuration and activation, relying on external database providers chosen by the user. Downloaded databases are stored and evaluated locally on the user's device. External database hosts may log standard network connection metadata; please refer to the chosen provider's privacy policy for details.
 
-* Allows online caller phone number verification, validation or reporting, upon user configure and activate it, relying on external(s) cloud service(s).
-User credentials (API key) of all service(s) are stored locally on the user’s device and are only used for authentication with the official endpoints.
-Percase this service(s) may store user information(s) and data(s) allowing identification. Please refer to the service's privacy policy for detailed information on how they handle user data.
+* Allows online caller phone number verification, validation, or spam reporting upon user configuration and activation, relying on external cloud services (such as API presets configured by the user). User credentials (API keys/tokens) are stored locally on the user's device and are only sent to the configured service endpoints for authentication. Please refer to each external service's privacy policy for details on how it handles request data.
 
 #### Data possibly processed by third party services
 
-No personal data is sent to or otherwise shared with anyone. The only known possible data leaks _(to the third-party servers)_ are the following:
-1. User's credentials _(API key)_.
-2. User's IP address
-3. Phone number verified and/or validated.
-4. Country codes _(either auto-detected or set manually)_.
-5. Operating system (can be detected from the TCP/TLS fingerprint).
- 
-Third party services do not necessarily collect all of this data _(always refer to the service's privacy policy)_.
+No personal data is sent to or shared with RemoveSpammers maintainers or any analytics service. When optional online features are explicitly enabled by the user, third-party API endpoints contacted by the device may observe:
+1. User's credentials _(API key or token, if configured for that service)_.
+2. User's IP address.
+3. The phone number being queried or reported.
+4. Country code _(either auto-detected or set manually)_.
+5. Operating system characteristics _(inferable from TCP/TLS fingerprints or HTTP headers)_.
+
+Third-party services do not necessarily retain all of this data _(always refer to the respective service's privacy policy)_.
 
 ## Android permissions requested by the application
-SpamBlocker __optionally__ requires the following permissions:
+RemoveSpammers __optionally__ requests only the permissions required for the screening features you enable:
 
-* "INTERNET" - in order to download, query or report numbers.
-* "ANSWER_PHONE_CALLS" - in order to hang-up calls.
-* "POST_NOTIFICATIONS" - in order to show notifications.
-* "READ_CONTACTS" - in order to match contacts.
-* "PACKAGE_USAGE_STATS" - in order to get app activities and allow calls if some apps are used recently.
-* "RECEIVE_SMS" and "RECEIVE_MMS" - in order to be able to receive new SMS/MMS messages.
-* "SEND_SMS" - in order to reply to contacts after their calls get blocked.
-* "READ_CALL_LOG" and "READ_SMS" - in order to check if a call is repeated.
+* "INTERNET" - in order to download spam databases, query APIs, or report numbers when explicitly configured.
+* "ANSWER_PHONE_CALLS" - in order to reject, answer, and hang up calls.
+* "POST_NOTIFICATIONS" - in order to show call/SMS notifications.
+* "READ_CONTACTS" - in order to match contacts and contact groups.
+* "PACKAGE_USAGE_STATS" - in order to check recently used apps for the Recent Apps allow rule.
+* "RECEIVE_SMS" and "RECEIVE_MMS" - in order to receive and screen incoming SMS/MMS notifications.
+* "SEND_SMS" - in order to auto-reply when configured by user workflows/rules.
+* "READ_CALL_LOG" and "READ_SMS" - in order to check repeated calls and train the local Naive Bayes filter.
+* "READ_PHONE_NUMBERS" - in order to display SIM phone numbers when choosing SIM slots.
 * "READ_CALENDAR" - in order to dynamically adjust rules based on calendar events.
-* "READ_PHONE_STATE" - in order to monitor ringing state.
-* "NOTIFICATION_ACCESS" - in order to monitor notifications from other apps.
-* "WRITE_SETTINGS" - in order to change the ringtone.
-* "READ_LOG" - in order to report bugs with adb log.
-* "SYSTEM_ALERT_WINDOW" - in order to be able to show a floating caller ID window.
+* "READ_PHONE_STATE" - in order to monitor ringing state for Answer + Hang-up blocking.
+* "NOTIFICATION_ACCESS" - in order to monitor notifications from other apps for Push Alert rules.
+* "WRITE_SETTINGS" - in order to customize call ringtones.
+* "READ_LOGS" - in order to collect local logcat output when exporting a bug report.
+* "SYSTEM_ALERT_WINDOW" - in order to display a floating caller ID window.
 * "SCHEDULE_EXACT_ALARM" - in order to repeat notifications for important messages.
-* "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" - in order to be able to work in the background.
+* "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" - in order to ensure reliable screening when the app is restricted by battery optimization.

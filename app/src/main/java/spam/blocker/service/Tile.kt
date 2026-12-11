@@ -5,6 +5,7 @@ import android.service.quicksettings.Tile.STATE_INACTIVE
 import android.service.quicksettings.TileService
 import spam.blocker.G
 import spam.blocker.util.spf
+import spam.blocker.widget.WidgetUpdater
 
 class Tile : TileService() {
 
@@ -27,5 +28,6 @@ class Tile : TileService() {
         update()
 
         G.globallyEnabled.value = !curr
+        WidgetUpdater.refreshAll(this)
     }
 }

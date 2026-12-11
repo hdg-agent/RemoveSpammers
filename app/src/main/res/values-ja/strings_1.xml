@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">SpamBlocker</string>
+    <string name="app_name">RemoveSpammers</string>
     <string name="setting">設定</string>
     <string name="call">発信</string>
     <string name="sms">SMS</string>

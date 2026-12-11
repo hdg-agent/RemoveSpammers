@@ -1,5 +1,6 @@
 package spam.blocker.ui.widgets
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -23,41 +24,46 @@ fun SearchBox(
     autoFocus: Boolean = true,
     refresh: Lambda,
 ) {
-    if (visible.value) {
+    AnimatedVisibleV(visible.value) {
         val focusRequester = remember { FocusRequester() }
 
         if (autoFocus) {
-            LaunchedEffect(Unit) {
-                focusRequester.requestFocus()
+            LaunchedEffect(visible.value) {
+                if (visible.value) {
+                    focusRequester.requestFocus()
+                }
             }
         }
 
-        StrInputBox(
-            text = filter.value,
-            leadingIconId = R.drawable.ic_filter,
-            onValueChange = {
-                filter.value = it
-                refresh()
-            },
-            alwaysShowClear = true,
-            onClear = { prevText ->
-                if (autoExit) {
-                    if (prevText.isEmpty()) { // already empty, close
-                        visible.value = false
-                    } else { // not empty, clear content
+        Column {
+            StrInputBox(
+                text = filter.value,
+                placeholder = { Placeholder(Str(R.string.search)) },
+                leadingIconId = R.drawable.ic_filter,
+                onValueChange = {
+                    filter.value = it
+                    refresh()
+                },
+                alwaysShowClear = true,
+                onClear = { prevText ->
+                    if (autoExit) {
+                        if (prevText.isEmpty()) { // already empty, close
+                            visible.value = false
+                        } else { // not empty, clear content
+                            filter.value = ""
+                            refresh()
+                        }
+                    } else {
                         filter.value = ""
                         refresh()
                     }
-                } else {
-                    filter.value = ""
-                    refresh()
+                },
+                modifier = M.thenIf(autoFocus) {
+                    focusRequester(focusRequester)
                 }
-            },
-            modifier = M.thenIf(autoFocus) {
-                focusRequester(focusRequester)
-            }
-        )
+            )
 
-        Spacer(M.height(8.dp))
+            Spacer(M.height(8.dp))
+        }
     }
 }

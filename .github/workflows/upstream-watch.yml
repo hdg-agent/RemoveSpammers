@@ -1,0 +1,81 @@
+name: Upstream Watch
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-upstream:
+    name: Check aj3423/SpamBlocker for updates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run upstream sync check
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x ./scripts/check_upstream.sh
+          ./scripts/check_upstream.sh --json > upstream.json
+          ./scripts/check_upstream.sh --output upstream-report.md
+
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+
+          with open("upstream.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          ahead_by = int(data.get("ahead_by", 0) or 0)
+          has_newer_release = bool(data.get("has_newer_release", False))
+          has_updates = ahead_by > 0 or has_newer_release
+
+          print(f"ahead_by={ahead_by}")
+          print(f"latest_tag={data.get('latest_release_tag', '')}")
+          print(f"has_newer_release={'true' if has_newer_release else 'false'}")
+          print(f"has_updates={'true' if has_updates else 'false'}")
+          PY
+
+      - name: Upload upstream sync artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-sync-report
+          path: |
+            upstream.json
+            upstream-report.md
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Create or update Upstream Watch issue
+        if: steps.check.outputs.has_updates == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="[Upstream Watch] New updates in aj3423/SpamBlocker"
+          EXISTING_NUMBER=$(gh issue list \
+            --repo "${{ github.repository }}" \
+            --state open \
+            --search "$TITLE in:title" \
+            --json number,title \
+            --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n1 || true)
+
+          if [ -n "$EXISTING_NUMBER" ]; then
+            gh issue edit "$EXISTING_NUMBER" \
+              --repo "${{ github.repository }}" \
+              --body-file upstream-report.md
+            gh issue comment "$EXISTING_NUMBER" \
+              --repo "${{ github.repository }}" \
+              --body "Automated weekly upstream check refreshed (${{ steps.check.outputs.ahead_by }} commits ahead, latest release: \`${{ steps.check.outputs.latest_tag }}\`). Issue body updated with the latest categorized report."
+          else
+            gh issue create \
+              --repo "${{ github.repository }}" \
+              --title "$TITLE" \
+              --body-file upstream-report.md
+          fi

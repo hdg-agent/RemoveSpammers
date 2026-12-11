@@ -1,0 +1,88 @@
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingTranslation,PluralsCandidate">
+    <!-- Navigation Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_calls">Calls</string>
+    <string name="tab_sms">SMS</string>
+    <string name="tab_rules">Rules</string>
+
+    <!-- Dashboard -->
+    <string name="protection_active">Protection Active</string>
+    <string name="protection_paused">Protection Paused</string>
+    <string name="protection_status_desc_on">Incoming calls and SMS are screened in real time</string>
+    <string name="protection_status_desc_off">Screening is paused — incoming traffic is allowed</string>
+    <string name="blocked_today">Blocked Today</string>
+    <string name="blocked_7d">Blocked (7d)</string>
+    <string name="blocked_calls">Blocked Calls</string>
+    <string name="blocked_sms">Blocked SMS</string>
+    <string name="active_rules">Active Rules</string>
+    <string name="spam_db_entries">Spam DB Entries</string>
+    <string name="activity_7d">7-Day Activity</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="action_test_rule">Test Rule</string>
+    <string name="action_quick_block">Quick Block</string>
+    <string name="action_appearance">Appearance</string>
+    <string name="action_backup">Backup</string>
+    <string name="recent_blocked">Recent Blocked</string>
+    <string name="no_blocked_yet">No blocked calls or SMS yet</string>
+    <string name="see_all">See all</string>
+    <string name="quick_block_title">Quick Block Number</string>
+    <string name="quick_block_hint">Phone number or regex</string>
+    <string name="quick_block_added">Block rule added</string>
+
+    <!-- History -->
+    <string name="filter_all">All</string>
+    <string name="filter_blocked">Blocked</string>
+    <string name="filter_allowed">Allowed</string>
+    <string name="empty_calls_title">No call history yet</string>
+    <string name="empty_calls_desc">Screened incoming calls will appear here</string>
+    <string name="empty_sms_title">No SMS history yet</string>
+    <string name="empty_sms_desc">Screened incoming messages will appear here</string>
+    <string name="selected_count_short">%d selected</string>
+
+    <!-- Settings -->
+    <string name="cat_all">All</string>
+    <string name="cat_filters">Filters</string>
+    <string name="cat_rules">Rules</string>
+    <string name="cat_online">Online</string>
+    <string name="cat_app">App</string>
+    <string name="search_settings_hint">Search settings…</string>
+    <string name="rcs_unavailable_note">RCS screening is not supported by Android APIs</string>
+
+    <!-- Theme -->
+    <string name="theme_mode">Theme Mode</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="dynamic_color">Dynamic Color</string>
+    <string name="dynamic_color_desc">Match your wallpaper palette (Material You)</string>
+    <string name="theme_presets">Theme Presets</string>
+    <string name="preset_shield_teal">Shield Teal</string>
+    <string name="preset_midnight_indigo">Midnight Indigo</string>
+    <string name="preset_emerald_guard">Emerald Guard</string>
+    <string name="preset_crimson_defense">Crimson Defense</string>
+    <string name="preset_slate_minimal">Slate Minimal</string>
+    <string name="advanced_colors">Advanced Colors</string>
+    <string name="reset_all_colors">Reset All</string>
+
+    <!-- About -->
+    <string name="based_on_spamblocker">Based on SpamBlocker</string>
+    <string name="license_mit">MIT License</string>
+    <string name="upstream_project">Upstream Project</string>
+    <string name="original_author_credit">Originally created by aj3423</string>
+    <string name="removespammers_tagline">Modern, open-source call &amp; SMS spam shield</string>
+
+    <!-- Widgets -->
+    <string name="widget_toggle_name">Protection Toggle</string>
+    <string name="widget_toggle_desc">Quickly pause or resume protection and view today\'s blocks</string>
+    <string name="widget_stats_name">Protection Stats</string>
+    <string name="widget_stats_desc">7-day call and SMS blocking summary with quick toggle</string>
+    <string name="widget_recent_name">Recent Blocked</string>
+    <string name="widget_recent_desc">List of recently blocked spam calls and messages</string>
+    <string name="widget_tap_toggle">Tap to toggle</string>
+    <string name="widget_no_recent">No recent blocks</string>
+    <string name="widget_calls_short">Calls</string>
+    <string name="widget_sms_short">SMS</string>
+    <string name="widget_today_short">Today</string>
+</resources>

@@ -1,4 +1,11 @@
 <resources>
-    <style name="Theme.SpamBlocker" parent="android:Theme.Material.NoActionBar" />
-</resources>
+    <style name="Theme.RemoveSpammers" parent="android:Theme.Material.NoActionBar" />
 
+    <style name="Theme.RemoveSpammers.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0B1526</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.RemoveSpammers</item>
+    </style>
+
+    <style name="Theme.SpamBlocker" parent="Theme.RemoveSpammers" />
+</resources>

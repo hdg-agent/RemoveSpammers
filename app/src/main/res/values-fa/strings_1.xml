@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">مسدود کننده اسپم</string>
+    <string name="app_name">RemoveSpammers</string>
     <string name="setting">تنظیمات</string>
     <string name="call">تماس</string>
     <string name="sms">اس ام اس</string>

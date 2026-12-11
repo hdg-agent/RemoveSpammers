@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="100dp"
+    android:viewportWidth="320"
+    android:viewportHeight="160">
+    <!-- Outer card -->
+    <path
+        android:fillColor="#111C2D"
+        android:pathData="M24,6 H296 A18,18 0 0 1 314,24 V136 A18,18 0 0 1 296,154 H24 A18,18 0 0 1 6,136 V24 A18,18 0 0 1 24,6 Z"
+        android:strokeColor="#223552"
+        android:strokeWidth="1.5" />
+    <!-- Header shield badge -->
+    <path
+        android:fillColor="#0E3B43"
+        android:pathData="M26,20 H38 A7,7 0 0 1 45,27 V39 A7,7 0 0 1 38,46 H26 A7,7 0 0 1 19,39 V27 A7,7 0 0 1 26,20 Z" />
+    <path
+        android:fillColor="#00E5A0"
+        android:pathData="M32,25 L38,27.5 V32.5 C38,36.2 35.4,39.5 32,40.5 C28.6,39.5 26,36.2 26,32.5 V27.5 Z" />
+    <!-- Header title -->
+    <path
+        android:fillColor="#E6EEF8"
+        android:pathData="M57,28 H142 A3.5,3.5 0 0 1 145.5,31.5 V34.5 A3.5,3.5 0 0 1 142,38 H57 A3.5,3.5 0 0 1 53.5,34.5 V31.5 A3.5,3.5 0 0 1 57,28 Z" />
+    <!-- Header active chip -->
+    <path
+        android:fillColor="#0E3B43"
+        android:pathData="M240,22 H290 A11,11 0 0 1 301,33 V33 A11,11 0 0 1 290,44 H240 A11,11 0 0 1 229,33 V33 A11,11 0 0 1 240,22 Z" />
+    <path
+        android:fillColor="#00E5A0"
+        android:pathData="M241,30 A3,3 0 1 1 240.9,30 Z" />
+    <path
+        android:fillColor="#9FF6DA"
+        android:pathData="M250,30 H288 A2.5,2.5 0 0 1 290.5,32.5 V33.5 A2.5,2.5 0 0 1 288,36 H250 A2.5,2.5 0 0 1 247.5,33.5 V32.5 A2.5,2.5 0 0 1 250,30 Z" />
+    <!-- Metric tile 1 (Today) -->
+    <path
+        android:fillColor="#133A4B"
+        android:pathData="M32,58 H95 A13,13 0 0 1 108,71 V112 A13,13 0 0 1 95,125 H32 A13,13 0 0 1 19,112 V71 A13,13 0 0 1 32,58 Z" />
+    <path
+        android:fillColor="#E6EEF8"
+        android:pathData="M51,77 H76 A4,4 0 0 1 80,81 V89 A4,4 0 0 1 76,93 H51 A4,4 0 0 1 47,89 V81 A4,4 0 0 1 51,77 Z" />
+    <path
+        android:fillColor="#95D5EB"
+        android:pathData="M45,103 H82 A2.5,2.5 0 0 1 84.5,105.5 V106.5 A2.5,2.5 0 0 1 82,109 H45 A2.5,2.5 0 0 1 42.5,106.5 V105.5 A2.5,2.5 0 0 1 45,103 Z" />
+    <!-- Metric tile 2 (Calls 7d) -->
+    <path
+        android:fillColor="#1A293F"
+        android:pathData="M129,58 H192 A13,13 0 0 1 205,71 V112 A13,13 0 0 1 192,125 H129 A13,13 0 0 1 116,112 V71 A13,13 0 0 1 129,58 Z" />
+    <path
+        android:fillColor="#E6EEF8"
+        android:pathData="M148,77 H173 A4,4 0 0 1 177,81 V89 A4,4 0 0 1 173,93 H148 A4,4 0 0 1 144,89 V81 A4,4 0 0 1 148,77 Z" />
+    <path
+        android:fillColor="#8DA3BF"
+        android:pathData="M142,103 H179 A2.5,2.5 0 0 1 181.5,105.5 V106.5 A2.5,2.5 0 0 1 179,109 H142 A2.5,2.5 0 0 1 139.5,106.5 V105.5 A2.5,2.5 0 0 1 142,103 Z" />
+    <!-- Metric tile 3 (SMS 7d) -->
+    <path
+        android:fillColor="#1A293F"
+        android:pathData="M226,58 H288 A13,13 0 0 1 301,71 V112 A13,13 0 0 1 288,125 H226 A13,13 0 0 1 213,112 V71 A13,13 0 0 1 226,58 Z" />
+    <path
+        android:fillColor="#E6EEF8"
+        android:pathData="M244,77 H270 A4,4 0 0 1 274,81 V89 A4,4 0 0 1 270,93 H244 A4,4 0 0 1 240,89 V81 A4,4 0 0 1 244,77 Z" />
+    <path
+        android:fillColor="#8DA3BF"
+        android:pathData="M239,103 H275 A2.5,2.5 0 0 1 277.5,105.5 V106.5 A2.5,2.5 0 0 1 275,109 H239 A2.5,2.5 0 0 1 236.5,106.5 V105.5 A2.5,2.5 0 0 1 239,103 Z" />
+    <!-- Footer summary bars -->
+    <path
+        android:fillColor="#6F85A3"
+        android:pathData="M22,135 H102 A2.5,2.5 0 0 1 104.5,137.5 V138.5 A2.5,2.5 0 0 1 102,141 H22 A2.5,2.5 0 0 1 19.5,138.5 V137.5 A2.5,2.5 0 0 1 22,135 Z" />
+    <path
+        android:fillColor="#6F85A3"
+        android:pathData="M218,135 H298 A2.5,2.5 0 0 1 300.5,137.5 V138.5 A2.5,2.5 0 0 1 298,141 H218 A2.5,2.5 0 0 1 215.5,138.5 V137.5 A2.5,2.5 0 0 1 218,135 Z" />
+</vector>

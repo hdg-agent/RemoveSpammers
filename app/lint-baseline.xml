@@ -1,0 +1,1515 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
+
+    <issue
+        id="ObsoleteLintCustomCheck"
+        message="Library lint checks reference invalid APIs; these checks **will be skipped**!&#xA;&#xA;Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)&#xA;which contains some references to invalid API:&#xA;org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList&#xA;(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)&#xA;&#xA;Therefore, this lint check library is **not** included&#xA;in analysis. This affects the following lint checks:&#xA;`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`&#xA;&#xA;To use this lint check, upgrade to a more recent version&#xA;of the library.">
+        <location
+            file="$GRADLE_USER_HOME/caches/9.8.1/transforms/7aaf26ce44b993c951d6f9db737faba6/transformed/lifecycle-runtime-release/jars/lint.jar"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="            for (SubscriptionInfo subInfo : subscriptionManager.getActiveSubscriptionInfoList()) {"
+        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/util/pdu/pdu/PduPersister.java"
+            line="1426"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="                final String myNumber = mContext.getSystemService(TelephonyManager.class)."
+        errorLine2="                                        ^">
+        <location
+            file="src/main/java/spam/blocker/util/pdu/pdu/PduPersister.java"
+            line="1427"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="            return subscriptionManager.activeSubscriptionInfoList?.size ?: 0"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/util/SimUtils.kt"
+            line="31"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="        subsManager?.activeSubscriptionInfoList?.forEach { info ->"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/util/SimUtils.kt"
+            line="47"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="                        subsManager.getPhoneNumber(info.subscriptionId).ifEmpty { null }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/util/SimUtils.kt"
+            line="51"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 37 (current min is 29): `show`"
+        errorLine1="            Notification.show("
+        errorLine2="                         ~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/CallScreeningService.kt"
+            line="259"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 37 (current min is 29): `show`"
+        errorLine1="                    Notification.show("
+        errorLine2="                                 ~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/SmsReceiver.kt"
+            line="159"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 37 (current min is 29): `show`"
+        errorLine1="                    Notification.show("
+        errorLine2="                                 ~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/SmsReceiver.kt"
+            line="188"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="OldTargetApi"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        errorLine1="        targetSdk = 36"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="32"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppBundleLocaleChanges"
+        message="Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the `bundle` configuration"
+        errorLine1="        configuration.setLocale(locale)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/util/Util.kt"
+            line="640"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DefaultUncaughtExceptionDelegation"
+        message="Must call `getDefaultUncaughtExceptionHandler()` to get the existing handler, and call `existingHandler.uncaughtException(thread, throwable)` from your new handler"
+        errorLine1="        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->"
+        errorLine2="        ^">
+        <location
+            file="src/main/java/spam/blocker/App.kt"
+            line="50"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of Gradle than 9.8.1 is available: 9.9.4"
+        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.1-bin.zip"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/wrapper/gradle-wrapper.properties"
+            line="4"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of com.android.application than 9.5.1 is available: 9.5.3"
+        errorLine1="agp = &quot;9.5.1&quot;"
+        errorLine2="      ~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="2"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.compose:compose-bom than 2026.09.00 is available: 2026.12.00"
+        errorLine1="composeBom = &quot;2026.09.00&quot; # dangerous, breaks things all the time"
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="8"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.compose.runtime:runtime than 1.12.1 is available: 1.13.1"
+        errorLine1="runtime = &quot;1.12.1&quot;"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="23"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlin.plugin.compose than 2.4.21 is available: 2.5.0"
+        errorLine1="kotlin = &quot;2.4.21&quot;"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="5"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlin.plugin.serialization than 2.4.21 is available: 2.5.0"
+        errorLine1="kotlin = &quot;2.4.21&quot;"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="5"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of sh.calvin.reorderable:reorderable than 2.3.3 is available: 3.1.0"
+        errorLine1="reorderable = &quot;2.3.3&quot;"
+        errorLine2="              ~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="11"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.googlecode.libphonenumber:libphonenumber than 9.0.42 is available: 9.0.45"
+        errorLine1="libphonenumber = &quot;9.0.42&quot;"
+        errorLine2="                 ~~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="13"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.googlecode.libphonenumber:geocoder than 3.42 is available: 3.45"
+        errorLine1="geocoder = &quot;3.42&quot; # https://repo1.maven.org/maven2/com/googlecode/libphonenumber/geocoder/maven-metadata.xml"
+        errorLine2="           ~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="14"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.googlecode.libphonenumber:carrier than 2.42 is available: 2.45"
+        errorLine1="carrier  = &quot;2.42&quot; # https://repo1.maven.org/maven2/com/googlecode/libphonenumber/carrier/maven-metadata.xml"
+        errorLine2="           ~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="15"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.12.0 is available: 1.13.0"
+        errorLine1="serialization = &quot;1.12.0&quot;"
+        errorLine2="                ~~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="17"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of io.mockk:mockk-android than 1.14.11 is available: 1.14.13"
+        errorLine1="mockk = &quot;1.14.11&quot;"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="$HOME/hdg-agent/RemoveSpammers/gradle/libs.versions.toml"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="            ctx.getString(R.string.help_answered)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/Answered.kt"
+            line="120"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                    ctx.getString(R.string.answered_warning),"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/Answered.kt"
+            line="122"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="            label = ctx.getString(R.string.export),"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/api/ApiList.kt"
+            line="92"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                label = ctx.getString(R.string.priority),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/api/ApiList.kt"
+            line="102"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                                    ctx.getString(R.string.undelete),"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/api/ApiList.kt"
+            line="132"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="            val stateStr = ctx.getString(R.string.work_state_template)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/bot/BotList.kt"
+            line="87"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="            val stopReasonStr = ctx.getString(R.string.stop_reason_template)"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/bot/BotList.kt"
+            line="89"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        ctx.getString(R.string.last_log),"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/bot/BotList.kt"
+            line="248"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        ctx.getString(R.string.export),"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/bot/BotList.kt"
+            line="249"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                                    ctx.getString(R.string.undelete),"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/bot/BotList.kt"
+            line="298"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="            ctx.getString(R.string.help_dialed)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/Dialed.kt"
+            line="89"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="            Lang(&quot;&quot;, ctx.getString(R.string.system))"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/misc/Languages.kt"
+            line="69"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                                ctx.getString(R.string.undelete),"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/regex/PushAlert.kt"
+            line="384"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                            prompt =  ctx.getString(R.string.prompt_go_to_permission_setting)"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/RecentApps.kt"
+            line="84"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                                .format(ctx.getString(R.string.usage_statistics))"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/RecentApps.kt"
+            line="85"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, ctx.getString(R.string.select_notification_sound))"
+        errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/RingtonePicker.kt"
+            line="43"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                label = ctx.getString(R.string.any)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/SimCard.kt"
+            line="88"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                        ctx.getString(R.string.sim_slot_template).format(&quot;${sim.slotIndex + 1}&quot;)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/SimCard.kt"
+            line="97"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        val nDays = ctx.resources.getQuantityString(R.plurals.days, expiry, expiry)"
+        errorLine2="                    ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/bot/Actions1.kt"
+            line="123"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        val nDays = ctx.resources.getQuantityString(R.plurals.days, expiry, expiry)"
+        errorLine2="                    ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/bot/Actions1.kt"
+            line="560"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                val items = ctx.resources.getStringArray(R.array.regex_action_add_mode)"
+        errorLine2="                            ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/bot/Actions2.kt"
+            line="371"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                val items = ctx.resources.getStringArray(R.array.regex_action_add_mode)"
+        errorLine2="                            ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/bot/Actions2.kt"
+            line="537"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        ctx.resources.getStringArray(R.array.block_type_list).mapIndexed { index, label ->"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/BlockType.kt"
+            line="69"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        ctx.resources.getStringArray(R.array.block_type_list)"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/BlockType.kt"
+            line="159"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                        ctx.resources.getIdentifier(source, &quot;drawable&quot;, ctx.packageName)"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/HtmlText.kt"
+            line="95"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                        ctx.resources.getIdentifier(source, &quot;drawable&quot;, ctx.packageName)"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/HtmlText.kt"
+            line="95"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                        ctx.resources.getDrawable(resourceId, null).apply {"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/HtmlText.kt"
+            line="97"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                        ctx.resources.getDrawable(resourceId, null).apply {"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/HtmlText.kt"
+            line="97"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                val ret = list + ctx.resources.getStringArray(R.array.regex_flags_list)"
+        errorLine2="                                 ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/InputBox.kt"
+            line="667"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        ctx.resources.getStringArray(R.array.rule_dropdown_menu).mapIndexed { menuIndex, label ->"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/regex/RegexList.kt"
+            line="311"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                        ctx.resources.getStringArray(R.array.block_type_list)"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/regex/RegexMode.kt"
+            line="363"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="                        label = ctx.resources.getQuantityString(R.plurals.days, ttl, ttl),"
+        errorLine2="                                ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/SpamDB.kt"
+            line="203"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        val labels = LocalContext.current.resources.getStringArray(R.array.weekdays_abbrev)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/WeekdaysPicker.kt"
+            line="37"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        val labels = LocalContext.current.resources.getStringArray(R.array.weekdays_abbrev)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/WeekdaysPicker.kt"
+            line="87"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        val screenWidthPx = ctx.resources.displayMetrics.widthPixels"
+        errorLine2="                            ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/util.kt"
+            line="129"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        errorLine1="        val screenHeightPx = ctx.resources.displayMetrics.heightPixels"
+        errorLine2="                             ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/util.kt"
+            line="138"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be named modifier"
+        errorLine1="    cardModifier: Modifier,"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/bot/ActionCard.kt"
+            line="27"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be named modifier"
+        errorLine1="    cardModifier: Modifier,"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/bot/Actions4.kt"
+            line="205"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/StrokeButton.kt"
+            line="116"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/StrokeButton.kt"
+            line="214"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be named modifier"
+        errorLine1="    cardModifier: Modifier,"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/bot/Triggers.kt"
+            line="1161"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DiscouragedApi"
+        message="Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(&quot;bar&quot;, &quot;foo&quot;, null)`)."
+        errorLine1="                        ctx.resources.getIdentifier(source, &quot;drawable&quot;, ctx.packageName)"
+        errorLine2="                                      ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/HtmlText.kt"
+            line="95"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="DiscouragedApi"
+        message="Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(&quot;bar&quot;, &quot;foo&quot;, null)`)."
+        errorLine1="                        ctx.resources.getIdentifier(source, &quot;drawable&quot;, ctx.packageName)"
+        errorLine2="                                      ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/HtmlText.kt"
+            line="95"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="StringFormatInvalid"
+        message="Format string &apos;`answered_warning`&apos; is not a valid format string so it should not be passed to `String.format`"
+        errorLine1="            ctx.getString(R.string.help_answered)"
+        errorLine2="            ^">
+        <location
+            file="src/main/java/spam/blocker/ui/setting/quick/Answered.kt"
+            line="120"
+            column="13"/>
+        <location
+            file="src/main/res/values/strings_18.xml"
+            line="82"
+            column="5"
+            message="This definition does not require arguments"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;ar&quot; (Arabic) the following quantity should also be defined: `zero` (e.g. &quot;0&quot;)"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ar/strings_11.xml"
+            line="41"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;ar&quot; (Arabic) the following quantity should also be defined: `zero` (e.g. &quot;0&quot;)"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ar/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;tek&quot; in message: possible typo"
+        errorLine1="        Hızlıca bakarak, geçmiş kayıtlarının kurallar tarafından kapsanıp kapsanmadığını zahmetsizce doğrulayabilir, böylece her birini tek tek test etmenize gerek kalmaz. &lt;br>"
+        errorLine2="                                                                                                                                        ~~~~~~~">
+        <location
+            file="src/main/res/values-tr/strings_15.xml"
+            line="9"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Did you mean &quot;ic_history_indicator_!&quot; instead of &quot;ic_history_indicator_1&quot;?"
+        errorLine1="        &lt;img src=\&apos;ic_history_indicator_1\&apos;/> &lt;br>"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_15.xml"
+            line="14"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;ayrı&quot; in message: possible typo"
+        errorLine1="        Bir grup belirtilirse, ayrı ayrı gruplandırılacaklardır."
+        errorLine2="                               ~~~~~~~~~">
+        <location
+            file="src/main/res/values-tr/strings_19.xml"
+            line="86"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;ayrı&quot; in message: possible typo"
+        errorLine1="        Arama ve SMS taraması da aşağıda ayrı ayrı etkinleştirilmelidir, bunlar yalnızca bu etkinleştirildiğinde çalışır."
+        errorLine2="                                         ~~~~~~~~~">
+        <location
+            file="src/main/res/values-tr/strings_23.xml"
+            line="88"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;der&quot; in message: possible typo"
+        errorLine1="        Jeder Filter hat einen Prioritätswert, wie der Begriff impliziert, bestimmt er die Reihenfolge, in der der Anruf geprüft wird. &lt;br>"
+        errorLine2="                                                                                                           ~~~~~~~">
+        <location
+            file="src/main/res/values-de/strings_25.xml"
+            line="84"
+            column="108"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;tek&quot; in message: possible typo"
+        errorLine1="         &amp;ensp; Diğer tüm filtreleri geçersiz kılmak için önceliği 999 yapın, böylece tek tek geçici olarak devre dışı bırakmanız gerekmez."
+        errorLine2="                                                                                      ~~~~~~~">
+        <location
+            file="src/main/res/values-tr/strings_25.xml"
+            line="111"
+            column="87"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;tekrar&quot; in message: possible typo"
+        errorLine1="        Telefonu tekrar tekrar uyandırır ve daha fazla pil tüketimine neden olabilir."
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values-tr/strings_30.xml"
+            line="10"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="&quot;seit dem&quot; is a common misspelling; did you mean &quot;seitdem&quot;?"
+        errorLine1="    &lt;string name=&quot;call_repeated_too_soon&quot;>Nur %s Millisekunden seit dem letzten Anruf von dieser Nummer, das erforderliche Minimum beträgt %s Millisekunden, ignorieren.&lt;/string>"
+        errorLine2="                                                               ~~~~~~~~">
+        <location
+            file="src/main/res/values-de/strings_6.xml"
+            line="79"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;der&quot; in message: possible typo"
+        errorLine1="        &amp;ensp; Der Regex wird mit dem Kontaktnamen abgeglichen, der der eingehenden Nummer zugeordnet ist.&lt;br>"
+        errorLine2="                                                                ~~~~~~~">
+        <location
+            file="src/main/res/values-de/strings_7.xml"
+            line="34"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;der&quot; in message: possible typo"
+        errorLine1="        &amp;ensp; Der Regex wird mit dem Namen der Kontaktgruppe abgeglichen, der der eingehenden Nummer zugeordnet ist, wodurch alle Kontakte in dieser Gruppe betroffen sind, sodass Sie sie nicht einzeln hinzufügen müssen und es auch bei Personaländerungen nicht aktualisiert werden muss.&lt;br>"
+        errorLine2="                                                                           ~~~~~~~">
+        <location
+            file="src/main/res/values-de/strings_7.xml"
+            line="42"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="Repeated word &quot;tek&quot; in message: possible typo"
+        errorLine1="                 bu gruptaki tüm kişileri etkiler, böylece onları tek tek eklemenize gerek kalmaz,"
+        errorLine2="                                                                  ~~~~~~~">
+        <location
+            file="src/main/res/values-tr/strings_7.xml"
+            line="43"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;days&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;help_answered&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values/strings_18.xml"
+            line="64"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;seconds&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;seconds_template&quot;>%d seconds&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_20.xml"
+            line="63"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;seconds&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;help_ringtone_delay&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values/strings_22.xml"
+            line="174"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;selected&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;history_selected_count&quot;>%d selected&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_31.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;selected&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;confirm_delete_selected_records&quot;>Delete %d selected records?&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_31.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;succeeded&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;n_succeeded&quot;>%d succeeded&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_31.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;failed&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;n_failed&quot;>%d failed&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_31.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;duplicated&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;confirm_delete_duplicated_rule&quot;>Confirm to delete %d duplicated Rules?&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_7.xml"
+            line="42"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="StringFormatCount"
+        message="Inconsistent number of arguments in formatting string `cleaning_up_spam_db`; found both 1 here and 2 in values/strings_13.xml"
+        errorLine1="    &lt;string name=&quot;cleaning_up_spam_db&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-zh-rCN/strings_13.xml"
+            line="5"
+            column="5"/>
+        <location
+            file="src/main/res/values/strings_13.xml"
+            line="5"
+            column="5"
+            message="Conflicting number of arguments (2) here"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;tr&quot; (Turkish) the following quantities are not relevant: `few`, `many`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-tr/strings_11.xml"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;de&quot; (German) the following quantities are not relevant: `few`, `many`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-de/strings_11.xml"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;es&quot; (Spanish) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-es/strings_11.xml"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;fr&quot; (French) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-fr/strings_11.xml"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;ja&quot; (Japanese) the following quantities are not relevant: `few`, `many`, `one`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ja/strings_11.xml"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;pt&quot; (Portuguese) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-pt-rBR/strings_11.xml"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;uk&quot; (Ukrainian) the following quantities are not relevant: `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-uk/strings_11.xml"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;zh&quot; (Chinese) the following quantities are not relevant: `few`, `many`, `one`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-zh-rCN/strings_11.xml"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;it&quot; (Italian) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-it/strings_11.xml"
+            line="24"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;fa&quot; (Persian) the following quantities are not relevant: `few`, `many`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-fa/strings_11.xml"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;ca&quot; (Catalan) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ca/strings_11.xml"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;in&quot; (Indonesian) the following quantities are not relevant: `few`, `many`, `one`, `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-in/strings_11.xml"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;iw&quot; (Hebrew) the following quantities are not relevant: `few`, `many`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/strings_11.xml"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;ru&quot; (Russian) the following quantities are not relevant: `two`"
+        errorLine1="    &lt;plurals name=&quot;rows&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ru/strings_11.xml"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;ca&quot; (Catalan) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ca/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;de&quot; (German) the following quantities are not relevant: `few`, `many`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-de/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;es&quot; (Spanish) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-es/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;fa&quot; (Persian) the following quantities are not relevant: `few`, `many`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-fa/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;fr&quot; (French) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-fr/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;in&quot; (Indonesian) the following quantities are not relevant: `few`, `many`, `one`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-in/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;it&quot; (Italian) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-it/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;iw&quot; (Hebrew) the following quantities are not relevant: `few`, `many`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;ja&quot; (Japanese) the following quantities are not relevant: `few`, `many`, `one`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ja/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;pt&quot; (Portuguese) the following quantities are not relevant: `few`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-pt-rBR/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;ru&quot; (Russian) the following quantities are not relevant: `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ru/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;tr&quot; (Turkish) the following quantities are not relevant: `few`, `many`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-tr/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;uk&quot; (Ukrainian) the following quantities are not relevant: `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-uk/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;zh&quot; (Chinese) the following quantities are not relevant: `few`, `many`, `one`, `two`"
+        errorLine1="    &lt;plurals name=&quot;days&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-zh-rCN/strings_5.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="HardwareIds"
+        message="Using `getLine1Number` to get device identifiers is not recommended"
+        errorLine1="                final String myNumber = mContext.getSystemService(TelephonyManager.class)."
+        errorLine2="                                        ^">
+        <location
+            file="src/main/java/spam/blocker/util/pdu/pdu/PduPersister.java"
+            line="1427"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="ExportedService"
+        message="Exported service does not require permission"
+        errorLine1="        &lt;service"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="149"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 29. Merge all the resources in this folder into `mipmap-anydpi`.">
+        <location
+            file="src/main/res/mipmap-anydpi-v26"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        errorLine1="            if (state.offset > 0) { // swiping &lt;-"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/Swipe.kt"
+            line="152"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    private var drawInvalidateTick by mutableStateOf(0)"
+        errorLine2="                                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/ui/widgets/DrawableImage.kt"
+            line="68"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="        var delaySec by retain { mutableStateOf(rule.delaySec) }"
+        errorLine2="                                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/service/bot/Triggers.kt"
+            line="1021"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_contact_circle` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:height=&quot;24dp&quot; android:tint=&quot;#6871CC&quot; android:viewportHeight=&quot;24&quot; android:viewportWidth=&quot;24&quot; android:width=&quot;24dp&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_contact_circle.xml"
+            line="1"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.mipmap.ic_launcher_foreground` appears to be unused">
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_foreground.webp"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.xml.keep_no_shrink` appears to be unused"
+        errorLine1="&lt;resources xmlns:tools=&quot;http://schemas.android.com/tools&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/xml/keep_no_shrink.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.history_selected_count` appears to be unused"
+        errorLine1="    &lt;string name=&quot;history_selected_count&quot;>%d selected&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_31.xml"
+            line="9"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.version` appears to be unused"
+        errorLine1="    &lt;string name=&quot;version&quot;>Version&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_6.xml"
+            line="81"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.search_settings_hint` appears to be unused"
+        errorLine1="    &lt;string name=&quot;search_settings_hint&quot;>Search settings…&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings_removespammers.xml"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Theme_SpamBlocker` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Theme.SpamBlocker&quot; parent=&quot;Theme.RemoveSpammers&quot; />"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="10"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        errorLine1="    &lt;string name=&quot;retry_attempt&quot;>جاري إعادة المحاولة (المحاولة %s/%s)...&lt;/string>"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values-ar/strings_21.xml"
+            line="74"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        errorLine1="    &lt;string name=&quot;retry_attempt&quot;>מנסה שוב (ניסיון %s/%s)...&lt;/string>"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values-iw/strings_21.xml"
+            line="74"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_history_indicator_1.png` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_history_indicator_1.png"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_history_indicator_2.png` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_history_indicator_2.png"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_history_indicator_3.png` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_history_indicator_3.png"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_history_indicator_4.png` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_history_indicator_4.png"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            val source = ImageDecoder.createSource(ctx.contentResolver, Uri.parse(iconUri))"
+        errorLine2="                                                                        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/util/Contact.kt"
+            line="24"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            val uri = Uri.parse(url)"
+        errorLine2="                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/spam/blocker/util/Util.kt"
+            line="681"
+            column="23"/>
+    </issue>
+
+</issues>
