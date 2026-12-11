@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build, Unit Test & Lint (fdroidDebug)
+    name: Release Build, Unit Test, Lint & Policy Gate
     runs-on: ubuntu-latest
 
     steps:
@@ -46,17 +46,28 @@ jobs:
             yes | "$SDK_MANAGER" --licenses >/dev/null 2>&1 || true
           fi
 
-      - name: Build Debug APK, Run Unit Tests & Lint
+      - name: Build R8 Release APK, Play Store AAB, Unit Tests & Lint
         run: |
-          chmod +x ./gradlew
-          ./gradlew :app:assembleFdroidDebug :app:testFdroidDebugUnitTest :app:lintFdroidDebug --stacktrace
+          chmod +x ./gradlew ./scripts/extract_version.sh ./scripts/verify_release_artifacts.sh
+          ./gradlew :app:assembleFdroidRelease :app:bundleGoogleplayRelease :app:testFdroidDebugUnitTest :app:lintFdroidDebug --stacktrace
+
+      - name: Verify Zero-Network, API 36+ & Non-Debuggable Artifacts
+        run: |
+          ./scripts/verify_release_artifacts.sh \
+            --apk app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk \
+            --aab app/build/outputs/bundle/googleplayRelease/app-googleplay-release.aab \
+            --merged-manifest app/build/intermediates/merged_manifest/googleplayRelease/processGoogleplayReleaseMainManifest/AndroidManifest.xml \
+            --min-target-sdk 36 \
+            --require-release
 
       - name: Publish step summary
         if: always()
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import glob
+          import json
           import os
+          import subprocess
           import xml.etree.ElementTree as ET
 
           tests = failures = errors = skipped = 0
@@ -67,24 +78,24 @@ jobs:
               errors += int(root.attrib.get("errors", 0))
               skipped += int(root.attrib.get("skipped", 0))
 
-          apk_path = "app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk"
+          apk_path = "app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk"
+          aab_path = "app/build/outputs/bundle/googleplayRelease/app-googleplay-release.aab"
           apk_size_mb = (os.path.getsize(apk_path) / (1024 * 1024)) if os.path.exists(apk_path) else 0.0
+          aab_size_mb = (os.path.getsize(aab_path) / (1024 * 1024)) if os.path.exists(aab_path) else 0.0
+
+          ver_raw = subprocess.check_output(["./scripts/extract_version.sh", "--json"], text=True).strip()
+          ver = json.loads(ver_raw)
 
           print("### RemoveSpammers CI Summary\n")
+          print(f"- **Version**: `{ver['versionName']}` (`versionCode {ver['versionCode']}`)")
           print(f"- **Unit Tests**: {tests} executed, {failures} failures, {errors} errors, {skipped} skipped")
           if apk_size_mb > 0:
-              print(f"- **Debug APK**: `{apk_path}` ({apk_size_mb:.2f} MB)")
-          print("- **Artifact Policy**: PR debug APKs kept 2 days; failure reports kept 3 days (0 MB on green `master` builds).")
+              print(f"- **F-Droid Release APK (R8)**: `{apk_path}` ({apk_size_mb:.2f} MB)")
+          if aab_size_mb > 0:
+              print(f"- **Google Play AAB (API 36+)**: `{aab_path}` ({aab_size_mb:.2f} MB)")
+          print("- **Policy Gate**: Zero network permissions (`INTERNET` & transitive network states removed), non-debuggable, `targetSdk >= 36`.")
+          print("- **Artifact Policy**: 0 MB retained on green runs; failure reports kept 3 days.")
           PY
-
-      - name: Upload Debug APK (PR / manual only, 2-day retention)
-        if: success() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
-        uses: actions/upload-artifact@v4
-        with:
-          name: removespammers-fdroid-debug-apk
-          path: app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
-          if-no-files-found: warn
-          retention-days: 2
 
       - name: Upload Failure Reports (3-day retention)
         if: failure()

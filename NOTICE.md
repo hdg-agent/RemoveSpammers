@@ -13,13 +13,14 @@ All core call/SMS screening, database, automation, and backup capabilities origi
 
 ## Summary of Derivative Enhancements
 
-RemoveSpammers (`v6.0.0`, `com.hdg.removespammers`) introduces the following additions and modifications on top of the upstream baseline:
+RemoveSpammers (`v0.1.0` / `0.X.Y`, `com.hdg.removespammers` & `com.hdg.removespammers.play`) introduces the following additions and modifications on top of the upstream baseline:
 
+- **100% Offline Hardening & Play Store Compliance (API 36+)**: Explicit removal of all network/Wi-Fi permissions (`tools:node="remove"`), `targetSdk = 36` (Android 16), `enableOnBackInvokedCallback`, disabled AAB language splitting, R8 `.apk` + `.aab` builds, and automated binary verification (`scripts/verify_release_artifacts.sh`).
 - **Material 3 Design System**: Full Material 3 theming (`System`, `Light`, `Dark`, and `AMOLED` modes), Android 12+ Material You Dynamic Color, 5 curated color presets (`Shield Teal`, `Midnight Indigo`, `Emerald Guard`, `Crimson Defense`, `Slate Minimal`), synchronized `Palette` override tracking, and modernized UI widgets.
 - **Custom Brand Identity**: Faceted shield adaptive/monochrome launcher icon (`ic_launcher_*`), updated Quick Settings tile drawables, SplashScreen API integration (`androidx.core:core-splashscreen`), and custom logo assets (`Docs/assets/`).
-- **Protection Dashboard**: Dedicated `Home` tab featuring live protection status toggle, blocked call/SMS counters, a 7-day activity chart, quick actions, and a recent blocked feed.
-- **Jetpack Glance Home Screen Widgets**: Three Material You home screen widgets (`ProtectionToggleWidget`, `StatsSummaryWidget`, `RecentBlockedWidget`) with one-tap protection toggling and deep-link navigation.
-- **JVM Unit Test Suite & CI**: Pure-Kotlin `domain/` and `widget/` layers tested with JUnit Jupiter on the JVM, automated via GitHub Actions CI.
+- **Protection Dashboard**: Modular `Home` tab featuring `ScreeningToggleController`, blocked call/SMS counters via SQL projections & cached snapshots, a 7-day activity chart, quick actions, and a recent blocked feed.
+- **Jetpack Glance Home Screen Widgets**: Three Material You home screen widgets (`ProtectionToggleWidget`, `StatsSummaryWidget`, `RecentBlockedWidget`) with shared `WidgetComponents`, coalesced `WidgetUpdater`, one-tap protection toggling, and deep-link navigation.
+- **JVM Unit Test Suite, CI & Signed Releases**: Pure-Kotlin `domain/` and `widget/` layers tested with JUnit Jupiter on the JVM, off-main-thread UI loading, free-tier GitHub Actions CI, and signed-only APK/AAB GitHub Releases.
 - **Upstream Monitoring**: Automated and CLI tooling (`.upstream-sync.json`, `scripts/check_upstream.sh`, `UPSTREAM.md`, `.github/workflows/upstream-watch.yml`) to track and selectively port fixes from `aj3423/SpamBlocker`.
 
 ---

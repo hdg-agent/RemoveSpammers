@@ -6,8 +6,13 @@
         android:name="android.hardware.telephony"
         android:required="false" />
 
-    <!-- for automated workflow like FTC-DNC -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Zero-network policy: explicitly strip all network/Wi-Fi permissions, including transitive ones (e.g. WorkManager) -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" tools:node="remove" />
 
     <!-- for call -->
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
@@ -57,7 +62,8 @@
         android:name=".App"
         android:requestLegacyExternalStorage="true"
         android:allowBackup="true"
-        android:usesCleartextTraffic="true"
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="33"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:hardwareAccelerated="true"
@@ -85,8 +91,10 @@
         </activity>
         
         <activity android:name=".ui.NotificationTrampolineActivity"
+            android:exported="false"
             android:excludeFromRecents="true"/>
-        <activity android:name=".ui.crash.CrashReportActivity" />
+        <activity android:name=".ui.crash.CrashReportActivity"
+            android:exported="false" />
 
         <!-- For integrating third-party API services, such as PhoneBlock oauth login -->
         <activity android:name=".ui.AuthCallbackActivity"

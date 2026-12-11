@@ -15,10 +15,11 @@ To keep upstream merges and cherry-picks low-friction:
    - `spam.blocker.config/**` (`Config.kt` JSON+GZIP backup/restore models)
    - `spam.blocker.def/**` (`Def.kt` result codes & bit flags)
    - `spam.blocker.util/**` (`SharedPref.kt` preference keys, `PhoneNumber.kt`, Naive Bayes, etc.)
-3. **Isolate RemoveSpammers extensions**:
+3. **Isolate RemoveSpammers extensions & Offline Invariants**:
    - New layers live in `domain/`, `data/`, `ui/theme/`, `ui/dashboard/`, and `widget/`.
    - `spf.Palette` keeps every upstream preference key (`color_text`, `color_info`, ..., `color_background`) intact and only adds `ThemeOptions` + non-destructive scheme sync (`syncWithScheme`).
    - `strings_removespammers.xml` holds RemoveSpammers-only strings separate from upstream `strings_1..31.xml` so translation updates stay conflict-free.
+   - **Zero-network policy**: Never re-enable `INTERNET`, `ACCESS_NETWORK_STATE`, Wi-Fi permissions, or `usesCleartextTraffic` in `AndroidManifest.xml`, and preserve `tools:node="remove"` rules alongside `targetSdk >= 36` and `enableOnBackInvokedCallback="true"`.
 
 ---
 
@@ -85,9 +86,15 @@ Never merge upstream `master` blindly onto `master`. Always port selectively on 
    ```bash
    git cherry-pick -x <upstream-sha>
    ```
-4. **Verify build, unit tests, and lint**:
+4. **Verify release builds, unit tests, lint, and zero-network invariants**:
    ```bash
-   ./gradlew :app:assembleFdroidDebug :app:testFdroidDebugUnitTest :app:lintFdroidDebug
+   ./gradlew :app:assembleFdroidRelease :app:bundleGoogleplayRelease :app:testFdroidDebugUnitTest :app:lintFdroidDebug
+   ./scripts/verify_release_artifacts.sh \
+     --apk app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk \
+     --aab app/build/outputs/bundle/googleplayRelease/app-googleplay-release.aab \
+     --merged-manifest app/build/intermediates/merged_manifest/googleplayRelease/processGoogleplayReleaseMainManifest/AndroidManifest.xml \
+     --min-target-sdk 36 \
+     --require-release
    ```
 5. **Update `.upstream-sync.json`**:
    Set `baseline_commit` to the latest upstream commit reviewed/ported, update `baseline_tag` and `last_checked`, commit with Conventional Commits + trailer (`Co-authored-by: hdg-zero <hdg-zero@pm.me>`), and open a PR into `master`.

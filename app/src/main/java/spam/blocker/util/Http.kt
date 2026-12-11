@@ -83,6 +83,10 @@ fun asyncHttpRequest(
                 }
 
             channel.send(result)
+        } catch (_: SecurityException) {
+            channel.send(
+                HttpResult(exception = "Offline build: network permissions are disabled in RemoveSpammers.")
+            )
         } catch (e: Exception) {
             channel.send(
                 HttpResult(exception = "$e")

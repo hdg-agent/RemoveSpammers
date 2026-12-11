@@ -129,6 +129,7 @@ import spam.blocker.ui.widgets.SearchBox
 import spam.blocker.ui.widgets.Section
 import spam.blocker.ui.widgets.Str
 import spam.blocker.util.Lambda
+import spam.blocker.util.Util
 import spam.blocker.util.Util.isFreshInstall
 import spam.blocker.util.spf
 
@@ -138,7 +139,7 @@ private enum class SettingCategory(val labelId: Int) {
     ALL(R.string.cat_all),
     FILTERS(R.string.cat_filters),
     RULES(R.string.cat_rules),
-    ONLINE(R.string.cat_online),
+    AUTOMATION(R.string.cat_automation),
     APP(R.string.cat_app),
 }
 
@@ -146,6 +147,7 @@ private enum class SettingCategory(val labelId: Int) {
 fun SettingScreen() {
     val C = G.palette
     val ctx = LocalContext.current
+    val hasNetworkPermission = remember(ctx) { Util.hasInternetPermission(ctx) }
 
     val testingTrigger = rememberSaveable { mutableStateOf(false) }
     TestDialog(testingTrigger)
@@ -530,54 +532,56 @@ fun SettingScreen() {
                         )
                     }
 
-                    if (selectedCategory == SettingCategory.ALL || selectedCategory == SettingCategory.ONLINE) {
-                        // Instant Query
-                        Section(
-                            title = Str(R.string.instant_query),
-                            iconId = R.drawable.ic_find,
-                            horizontalPadding = 8,
-                            isCollapsed = remember { mutableStateOf(spfSections.isInstantQueryCollapsed) },
-                            onToggle = {
-                                spfSections.isInstantQueryCollapsed = it
-                            },
-                            content = {
-                                Column {
-                                    // Api Query list
-                                    LaunchedEffect(true) { G.apiQueryVM.reloadDb(ctx) }
-                                    ApiHeader(G.apiQueryVM, ApiQueryPresets)
-                                    AnimatedVisibleV(!G.apiQueryVM.listCollapsed.value) {
-                                        ApiList(G.apiQueryVM)
+                    if (selectedCategory == SettingCategory.ALL || selectedCategory == SettingCategory.AUTOMATION) {
+                        if (hasNetworkPermission) {
+                            // Instant Query
+                            Section(
+                                title = Str(R.string.instant_query),
+                                iconId = R.drawable.ic_find,
+                                horizontalPadding = 8,
+                                isCollapsed = remember { mutableStateOf(spfSections.isInstantQueryCollapsed) },
+                                onToggle = {
+                                    spfSections.isInstantQueryCollapsed = it
+                                },
+                                content = {
+                                    Column {
+                                        // Api Query list
+                                        LaunchedEffect(true) { G.apiQueryVM.reloadDb(ctx) }
+                                        ApiHeader(G.apiQueryVM, ApiQueryPresets)
+                                        AnimatedVisibleV(!G.apiQueryVM.listCollapsed.value) {
+                                            ApiList(G.apiQueryVM)
+                                        }
                                     }
+                                },
+                                contentCollapsed = {
+                                    ApiSummary(G.apiQueryVM)
                                 }
-                            },
-                            contentCollapsed = {
-                                ApiSummary(G.apiQueryVM)
-                            }
-                        )
+                            )
 
-                        // Report Number
-                        Section(
-                            title = Str(R.string.report_number),
-                            iconId = R.drawable.ic_upload_to_cloud,
-                            horizontalPadding = 8,
-                            isCollapsed = remember { mutableStateOf(spfSections.isReportNumberCollapsed) },
-                            onToggle = {
-                                spfSections.isReportNumberCollapsed = it
-                            },
-                            content = {
-                                Column {
-                                    // Api Report list
-                                    LaunchedEffect(true) { G.apiReportVM.reloadDb(ctx) }
-                                    ApiHeader(G.apiReportVM, ApiReportPresets)
-                                    AnimatedVisibleV(!G.apiReportVM.listCollapsed.value) {
-                                        ApiList(G.apiReportVM)
+                            // Report Number
+                            Section(
+                                title = Str(R.string.report_number),
+                                iconId = R.drawable.ic_upload_to_cloud,
+                                horizontalPadding = 8,
+                                isCollapsed = remember { mutableStateOf(spfSections.isReportNumberCollapsed) },
+                                onToggle = {
+                                    spfSections.isReportNumberCollapsed = it
+                                },
+                                content = {
+                                    Column {
+                                        // Api Report list
+                                        LaunchedEffect(true) { G.apiReportVM.reloadDb(ctx) }
+                                        ApiHeader(G.apiReportVM, ApiReportPresets)
+                                        AnimatedVisibleV(!G.apiReportVM.listCollapsed.value) {
+                                            ApiList(G.apiReportVM)
+                                        }
                                     }
+                                },
+                                contentCollapsed = {
+                                    ApiSummary(G.apiReportVM)
                                 }
-                            },
-                            contentCollapsed = {
-                                ApiSummary(G.apiReportVM)
-                            }
-                        )
+                            )
+                        }
 
                         // Automation
                         Section(
