@@ -1,8 +1,8 @@
 package spam.blocker.ui.history
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -16,15 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import spam.blocker.Events
+import androidx.compose.ui.res.stringResource
 import spam.blocker.G
 import spam.blocker.R
-import spam.blocker.db.HistoryRecord
-import spam.blocker.db.SpamTable
-import spam.blocker.def.Def
 import spam.blocker.service.bot.Daily
-import spam.blocker.service.bot.InterceptCall
-import spam.blocker.service.bot.InterceptSms
 import spam.blocker.service.bot.MyWorkManager
 import spam.blocker.service.bot.PruneHistory
 import spam.blocker.service.bot.serialize
@@ -45,11 +40,11 @@ import spam.blocker.ui.widgets.Fab
 import spam.blocker.ui.widgets.FlowRowSpaced
 import spam.blocker.ui.widgets.GreyButton
 import spam.blocker.ui.widgets.GreyLabel
-import spam.blocker.ui.widgets.HtmlText
 import spam.blocker.ui.widgets.LabelItem
 import spam.blocker.ui.widgets.MultiColorButton
 import spam.blocker.ui.widgets.NumberInputBox
 import spam.blocker.ui.widgets.Placeholder
+import spam.blocker.ui.widgets.PluralStr
 import spam.blocker.ui.widgets.PopupDialog
 import spam.blocker.ui.widgets.PopupSize
 import spam.blocker.ui.widgets.RowVCenterSpaced
@@ -64,6 +59,7 @@ import spam.blocker.util.Permission
 import spam.blocker.util.PermissionWrapper
 import spam.blocker.util.TimeUtils.FreshnessColor
 import spam.blocker.util.spf
+import spam.blocker.widget.WidgetUpdater
 
 
 private const val HISTORY_CLEANUP_WORK_TAG = "history_cleanup_work_tag"
@@ -85,6 +81,17 @@ fun reScheduleHistoryCleanup(ctx: Context) {
             workTag = HISTORY_CLEANUP_WORK_TAG
         )
     }
+}
+
+fun deleteSelectedHistoryRecords(ctx: Context, vm: HistoryViewModel) {
+    vm.deleteSelected(ctx)
+    WidgetUpdater.refreshAll(ctx)
+}
+
+fun clearAllHistoryRecords(ctx: Context, vm: HistoryViewModel) {
+    vm.table.clearAll(ctx)
+    vm.records.clear()
+    WidgetUpdater.refreshAll(ctx)
 }
 
 @Composable
@@ -128,7 +135,7 @@ fun EditSingleTimeColorsDialog(
             text = initial.durationMin,
             label = { Text(Str(R.string.duration)) },
             leadingIconId = R.drawable.ic_duration,
-            supportingText = if(!FreshnessColor(dur).isValid()) Str(R.string.invalid_value_see_tooltip).A(C.error) else null,
+            supportingText = if (!FreshnessColor(dur).isValid()) Str(R.string.invalid_value_see_tooltip).A(C.error) else null,
             placeholder = { Placeholder("10min") },
             helpTooltip = Str(R.string.help_time_color_values),
             onValueChange = { dur = it }
@@ -199,7 +206,6 @@ fun EditTimeColorsDialog(
             }
         }
     ) {
-
         // time color buttons
         FlowRowSpaced(
             space = 20,
@@ -219,35 +225,33 @@ fun EditTimeColorsDialog(
     }
 }
 
-@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
-fun HistoryFabs(
-    modifier: Modifier,
-    visible: Boolean,
+fun HistoryOptionsDialog(
+    trigger: MutableState<Boolean>,
     vm: HistoryViewModel,
 ) {
     val C = G.palette
     val ctx = LocalContext.current
-    val spf = spf.HistoryOptions(ctx)
+    val spf = remember(ctx) { spf.HistoryOptions(ctx) }
 
-    var loggingEnabled by remember { mutableStateOf(spf.isLoggingEnabled) }
-    var expiryEnabled by remember { mutableStateOf(spf.isExpiryEnabled) }
-    var ttl by remember { mutableIntStateOf(spf.ttl) }
-    var logSmsContent by remember { mutableStateOf(spf.isLogSmsContentEnabled) }
-    var rows by remember { mutableStateOf<Int?>(spf.initialSmsRowCount) }
+    var loggingEnabled by remember(trigger.value) { mutableStateOf(spf.isLoggingEnabled) }
+    var expiryEnabled by remember(trigger.value) { mutableStateOf(spf.isExpiryEnabled) }
+    var ttl by remember(trigger.value) { mutableIntStateOf(spf.ttl) }
+    var logSmsContent by remember(trigger.value) { mutableStateOf(spf.isLogSmsContentEnabled) }
+    var rows by remember(trigger.value) { mutableStateOf<Int?>(spf.initialSmsRowCount) }
 
-
-    val settingPopupTrigger = remember { mutableStateOf(false) }
+    val autoLabel = Str(R.string.automatic)
+    val alwaysLabel = Str(R.string.always)
 
     PopupDialog(
-        trigger = settingPopupTrigger,
-        popupSize = PopupSize(maxWidthPercentage = 0.9f, minWidthDp = 340, maxWidthDp = 500),
+        trigger = trigger,
+        popupSize = PopupSize(maxWidthPercentage = 0.92f, minWidthDp = 320, maxWidthDp = 500),
         content = {
             Column {
                 // Logging enabled / TTL
                 Section(
-                    Str(R.string.enable_history_logging),
-                    bgColor = C.background
+                    title = Str(R.string.enable_history_logging),
+                    iconId = R.drawable.ic_log,
                 ) {
                     Column {
                         LabeledRow(
@@ -269,24 +273,24 @@ fun HistoryFabs(
                                 labelId = R.string.sms_content,
                                 helpTooltip = Str(R.string.help_log_sms_content)
                             ) {
-                                val trigger = remember { mutableStateOf(false) }
-                                PopupDialog(trigger = trigger) {
+                                val rowCountTrigger = remember { mutableStateOf(false) }
+                                PopupDialog(trigger = rowCountTrigger) {
                                     NumberInputBox(
                                         label = { GreyLabel(Str(R.string.initial_row_count)) },
                                         intValue = rows,
                                         onValueChange = { newVal, hasError ->
-                                            if (!hasError) {
+                                            if (!hasError && newVal != null) {
                                                 rows = newVal
-                                                spf.initialSmsRowCount = rows!!
+                                                spf.initialSmsRowCount = newVal
                                                 vm.reload(ctx)
                                             }
                                         }
                                     )
                                 }
                                 if (logSmsContent) {
-                                    val nRows = ctx.resources.getQuantityString(R.plurals.rows, rows!!, rows)
+                                    val nRows = PluralStr(rows ?: 2, R.plurals.rows)
 
-                                    GreyButton(label = nRows) { trigger.value = true }
+                                    GreyButton(label = nRows) { rowCountTrigger.value = true }
                                 }
                                 SwitchBox(checked = logSmsContent, onCheckedChange = { isOn ->
                                     logSmsContent = isOn
@@ -312,8 +316,8 @@ fun HistoryFabs(
                                     },
                                     duration = ttl,
                                     onDurationChange = { newValue, hasError ->
-                                        if (!hasError) {
-                                            ttl = newValue!!
+                                        if (!hasError && newValue != null) {
+                                            ttl = newValue
                                             spf.ttl = newValue
                                             reScheduleHistoryCleanup(ctx)
                                         }
@@ -326,8 +330,8 @@ fun HistoryFabs(
                 }
 
                 Section(
-                    Str(R.string.show_hide),
-                    bgColor = C.background
+                    title = Str(R.string.show_hide),
+                    iconId = R.drawable.ic_filter,
                 ) {
                     Column {
                         // Allowed
@@ -361,10 +365,10 @@ fun HistoryFabs(
                             labelId = R.string.sim_icon,
                             helpTooltip = Str(R.string.help_show_sim_icon),
                         ) {
-                            val items = remember {
-                                listOf(R.string.automatic, R.string.always)
-                                    .mapIndexed { idx, strId ->
-                                        LabelItem(label = ctx.getString(strId)) {
+                            val items = remember(autoLabel, alwaysLabel) {
+                                listOf(autoLabel, alwaysLabel)
+                                    .mapIndexed { idx, label ->
+                                        LabelItem(label = label) {
                                             when (idx) {
                                                 0 -> {
                                                     spf.forceShowSim = false
@@ -385,11 +389,7 @@ fun HistoryFabs(
                                         }
                                     }
                             }
-                            var selected by remember(forceShowSIM.value) {
-                                mutableIntStateOf(
-                                    if (forceShowSIM.value) 1 else 0
-                                )
-                            }
+                            val selected = if (forceShowSIM.value) 1 else 0
                             ComboBox(
                                 items = items,
                                 selected = selected,
@@ -441,127 +441,50 @@ fun HistoryFabs(
             }
         }
     )
+}
+
+@Composable
+fun HistoryFabs(
+    modifier: Modifier = Modifier,
+    visible: Boolean,
+    vm: HistoryViewModel,
+) {
+    val C = G.palette
+    val ctx = LocalContext.current
+
+    val settingPopupTrigger = remember { mutableStateOf(false) }
+    HistoryOptionsDialog(trigger = settingPopupTrigger, vm = vm)
 
     RowVCenterSpaced(space = 8, modifier = modifier) {
         if (vm.multiSelect.value) {
-            val selectedIds = vm.selectedIds.toSet()
-            val selectedRecords = vm.records.filter { it.id in selectedIds }
-            val selectedNumbers = selectedRecords.map { it.peer }.distinct()
-
-            // Report
-            val reportAvailable = remember(vm.forType) {
-                G.apiReportVM.table.listAll(ctx).any {
-                    it.enabled && when (vm.forType) {
-                        Def.ForNumber -> it.actions.firstOrNull() is InterceptCall
-                        else -> it.actions.firstOrNull() is InterceptSms
-                    }
-                }
-            }
-            if (reportAvailable) {
-                val reportTrigger = remember { mutableStateOf(false) }
-                var reportRecords by remember { mutableStateOf<List<HistoryRecord>>(emptyList()) }
-                if (reportRecords.isNotEmpty()) {
-                    BatchReportSpamDialog(
-                        trigger = reportTrigger,
-                        forType = vm.forType,
-                        records = reportRecords,
-                    )
-                }
-                Fab(
-                    visible = true,
-                    iconId = R.drawable.ic_upload_to_cloud,
-                    bgColor = C.warning,
-                ) {
-                    if (selectedRecords.isNotEmpty()) {
-                        reportRecords = selectedRecords.toList()
-                        reportTrigger.value = true
-                    }
-                }
-            }
-
-            // Add to db
-            var dbRevision by remember { mutableIntStateOf(0) }
-            Events.spamDbUpdated.Listen { dbRevision++ }
-            val allInDb = remember(selectedNumbers, dbRevision) {
-                selectedNumbers.isNotEmpty() && selectedNumbers.all { SpamTable.findByNumber(ctx, it) != null }
-            }
-            Fab(
-                visible = true,
-                iconId = if (allInDb) R.drawable.ic_db_delete else R.drawable.ic_db_add,
-                bgColor = if (allInDb) C.error else C.infoBlue,
-            ) {
-                if (selectedNumbers.isNotEmpty()) {
-                    selectedNumbers.forEach { number ->
-                        val existing = SpamTable.findByNumber(ctx, number)
-                        if (allInDb) {
-                            if (existing != null) SpamTable.deleteById(ctx, existing.id)
-                        } else if (existing == null) {
-                            SpamTable.add(ctx, number)
-                        }
-                    }
-                    dbRevision++
-                    Events.spamDbUpdated.fire()
-                }
-            }
-
-            // Delete
             val deleteConfirm = remember { mutableStateOf(false) }
             PopupDialog(
                 trigger = deleteConfirm,
                 buttons = {
                     StrokeButton(label = Str(R.string.delete), color = C.error) {
                         deleteConfirm.value = false
-                        vm.deleteSelected(ctx)
+                        deleteSelectedHistoryRecords(ctx, vm)
                     }
                 }
             ) {
-                Text(Str(R.string.confirm_delete_selected_records).format(vm.selectedIds.size))
+                Text(stringResource(R.string.confirm_delete_selected_records, vm.selectedIds.size))
             }
             Fab(
-                visible = true,
+                visible = visible && vm.selectedIds.isNotEmpty(),
                 iconId = R.drawable.ic_recycle_bin,
-                bgColor = C.error,
+                bgColor = MaterialTheme.colorScheme.errorContainer,
+                iconColor = MaterialTheme.colorScheme.onErrorContainer,
             ) {
                 if (vm.selectedIds.isNotEmpty()) deleteConfirm.value = true
             }
-        } else { // single select
+        } else {
             Fab(
                 visible = visible,
                 iconId = R.drawable.ic_settings,
-                bgColor = C.infoBlue
+                bgColor = MaterialTheme.colorScheme.secondaryContainer,
+                iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ) {
                 settingPopupTrigger.value = true
-            }
-
-            // Delete all
-            val deleteConfirm = remember { mutableStateOf(false) }
-            PopupDialog(
-                trigger = deleteConfirm,
-                buttons = {
-                    StrokeButton(label = Str(R.string.delete), color = C.error) {
-                        deleteConfirm.value = false
-                        when (vm.forType) {
-                            Def.ForNumber -> {
-                                G.callVM.table.clearAll(ctx)
-                                G.callVM.records.clear()
-                            }
-
-                            Def.ForSms -> {
-                                G.smsVM.table.clearAll(ctx)
-                                G.smsVM.records.clear()
-                            }
-                        }
-                    }
-                }
-            ) {
-                HtmlText(Str(R.string.confirm_delete_all_records))
-            }
-            Fab(
-                visible = visible,
-                iconId = R.drawable.ic_recycle_bin,
-                bgColor = C.error
-            ) {
-                deleteConfirm.value = true
             }
         }
     }

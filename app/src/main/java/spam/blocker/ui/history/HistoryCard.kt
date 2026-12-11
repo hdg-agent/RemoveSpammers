@@ -1,17 +1,25 @@
 package spam.blocker.ui.history
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.GppBad
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -21,11 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import spam.blocker.G
@@ -37,17 +46,12 @@ import spam.blocker.ui.history.HistoryOptions.forceShowSIM
 import spam.blocker.ui.history.HistoryOptions.showHistoryCarrier
 import spam.blocker.ui.history.HistoryOptions.showHistoryGeoLocation
 import spam.blocker.ui.priorityInlineMap
-import spam.blocker.ui.slightDiff
-import spam.blocker.ui.widgets.BUTTON_CORNER_RADIUS
-import spam.blocker.ui.widgets.BUTTON_H_PADDING
-import spam.blocker.ui.widgets.Button
 import spam.blocker.ui.widgets.OutlineCard
 import spam.blocker.ui.widgets.PopupDialog
 import spam.blocker.ui.widgets.PopupSize
 import spam.blocker.ui.widgets.ResIcon
 import spam.blocker.ui.widgets.ResIcon16
-import spam.blocker.ui.widgets.ResIcon20
-import spam.blocker.ui.widgets.ResImage
+import spam.blocker.ui.widgets.ResIcon18
 import spam.blocker.ui.widgets.RowVCenterSpaced
 import spam.blocker.ui.widgets.SimCardIcon
 import spam.blocker.util.Contacts
@@ -60,11 +64,7 @@ import spam.blocker.util.Util
 import androidx.compose.foundation.Image as ComposeImage
 
 
-// The default values when not expanded
-const val CardHeight = 64 // the height when RegexStr is single line
-const val CardPaddingVertical = 8 // the top/bottom padding
-const val ItemHeight = CardHeight - 2 * CardPaddingVertical // the height of Avatar and Time
-
+private val AvatarSize = 42.dp
 
 @Composable
 fun HistoryCard(
@@ -78,138 +78,220 @@ fun HistoryCard(
 ) {
     val C = G.palette
     val ctx = LocalContext.current
-    OutlineCard(
-        modifier = M.animateContentSize(),
-        borderColor = if (selected) C.infoBlue else C.background.slightDiff()
-    ) {
-        Box(
-            modifier = M
-                .wrapContentSize()
-        ) {
-            Column(
-                modifier = modifier.padding(8.dp)
-            ) {
-                val r = remember(record.result, record.reason) { parseCheckResultFromDb(ctx, record.result, record.reason) }
-                val contact = remember(record.peer) { Contacts.findContactByRawNumber(ctx, record.peer) }
+    val isBlocked = record.isBlocked()
+    val statusBorderColor = if (isBlocked) MaterialTheme.colorScheme.error else C.success
 
-                @Composable
-                fun Avatar(modifier: Modifier) {
-                    val bmpAvatar = contact?.loadAvatar(ctx)
+    OutlineCard(
+        modifier = M
+            .fillMaxWidth()
+            .animateContentSize(),
+        containerBg = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        borderColor = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.outlineVariant
+        },
+        borderWidth = if (selected) 2 else 1,
+    ) {
+        Column(
+            modifier = M
+                .fillMaxWidth()
+                .then(modifier)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            val r = remember(record.result, record.reason) {
+                parseCheckResultFromDb(ctx, record.result, record.reason)
+            }
+            val contact = remember(record.peer) {
+                Contacts.findContactByRawNumber(ctx, record.peer)
+            }
+            val bmpAvatar = remember(contact?.id, contact?.iconUri) {
+                contact?.loadAvatar(ctx)
+            }
+
+            Row(
+                modifier = M.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // Circular Avatar (contact photo or monogram/icon in soft tonal circle with status border)
+                Box(
+                    modifier = M
+                        .size(AvatarSize)
+                        .clip(CircleShape)
+                        .background(
+                            when {
+                                bmpAvatar != null -> Color.Transparent
+                                isBlocked -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
+                                else -> C.success.copy(alpha = 0.14f)
+                            }
+                        )
+                        .border(1.5.dp, statusBorderColor.copy(alpha = 0.75f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
                     if (bmpAvatar != null) {
-                        ComposeImage(bmpAvatar.asImageBitmap(), "", modifier = modifier)
+                        ComposeImage(
+                            bitmap = bmpAvatar.asImageBitmap(),
+                            contentDescription = contact?.name ?: record.peer,
+                            contentScale = ContentScale.Crop,
+                            modifier = M.fillMaxSize(),
+                        )
                     } else {
-                        // Use the hash code as color
-                        val toHash = contact?.name ?: record.peer
-                        val color = Color(toHash.hashCode().toLong() or 0xff808080/* for higher contrast */)
-                        ResImage(R.drawable.ic_contact_circle, color = color, modifier = modifier)
+                        val monogram = (contact?.name?.takeIf { it.isNotBlank() }
+                            ?: record.cnap?.takeIf { it.isNotBlank() })
+                            ?.trim()
+                            ?.firstOrNull()
+                            ?.takeIf { it.isLetter() }
+                            ?.uppercaseChar()
+                            ?.toString()
+                        val tintColor = if (isBlocked) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            C.success
+                        }
+                        if (monogram != null) {
+                            Text(
+                                text = monogram,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = tintColor,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = if (isBlocked) Icons.Rounded.GppBad else Icons.Rounded.Person,
+                                contentDescription = null,
+                                tint = tintColor,
+                                modifier = M.size(20.dp),
+                            )
+                        }
                     }
                 }
 
-                @Composable
-                fun SimAndTime(modifier: Modifier = Modifier) {
-                    RowVCenterSpaced(2, modifier = modifier) {
-                        if ((simCount >= 2 || forceShowSIM.value) && record.simSlot != null) {
-                            SimCardIcon(
-                                record.simSlot,
-                            )
+                // Right column: Row 1 (Title + SIM/Time/Unread), Row 2 (Geo|Carrier), Row 3 (Status pill + Report/Test)
+                Column(
+                    modifier = M.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    // Row 1: Rule indicator / Contact Name or Peer (+ CNAP) / SIM + Time + Unread dot
+                    Row(
+                        modifier = M.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (indicators.isNotEmpty()) {
+                            IndicatorIcons(indicators)
+                        }
+
+                        val displayTitle = buildString {
+                            append(contact?.name ?: record.peer)
+                            if (!record.cnap.isNullOrEmpty()) {
+                                append(" (").append(record.cnap).append(")")
+                            }
                         }
                         Text(
-                            text = formatTime(ctx, record.time),
-                            fontSize = 14.sp,
-                            color = if (timeColors.isNullOrEmpty()) {
-                                C.textGrey
+                            text = displayTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = if (record.expanded) Int.MAX_VALUE else 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = M.weight(1f),
+                        )
+
+                        RowVCenterSpaced(4) {
+                            if ((simCount >= 2 || forceShowSIM.value) && record.simSlot != null) {
+                                SimCardIcon(record.simSlot)
+                            }
+                            val defaultTimeColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            val formattedTimeColor = if (timeColors.isNullOrEmpty()) {
+                                defaultTimeColor
                             } else {
-                                timeColor(record.time, timeColors) ?: C.textGrey
-                            },
-                            lineHeight = 16.sp,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-
-                RowVCenterSpaced(
-                    space = 2,
-                ) {
-
-                    // 1. avatar (when not expanded)
-                    if (!record.expanded) {
-                        Avatar(M
-                            .size(ItemHeight.dp)
-                            .clip(RoundedCornerShape((ItemHeight / 2).dp))
-                        )
-                    }
-                    // 2. Rule indicator / Number / BlockReason
-                    Column(
-                        modifier = M
-                            .padding(start = if (!record.expanded) 4.dp else 0.dp)
-                            .weight(1f)
-                    ) {
-                        // Row 1: Contact Avatar (when expanded) / Rule indicator / Number / SIM / Time
-                        RowVCenterSpaced(2) {
-                            if (record.expanded) {
-                                Avatar(M
-                                    .size(22.dp)
-                                    .clip(RoundedCornerShape(9.dp))
+                                timeColor(record.time, timeColors) ?: defaultTimeColor
+                            }
+                            Text(
+                                text = formatTime(ctx, record.time),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = formattedTimeColor,
+                                lineHeight = 14.sp,
+                                textAlign = TextAlign.End,
+                            )
+                            if (!record.read) {
+                                Box(
+                                    modifier = M
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.error)
                                 )
                             }
+                        }
+                    }
 
-                            // Db/Rule existence indicators
-                            if(indicators.isNotEmpty())
-                                IndicatorIcons(indicators)
+                    // Row 2: Geolocation | Carrier (when enabled)
+                    val geoCarrierLabel = remember(
+                        record.peer,
+                        showHistoryGeoLocation.value,
+                        showHistoryCarrier.value,
+                    ) {
+                        listOfNotNull(
+                            if (showHistoryGeoLocation.value) {
+                                Util.numberGeoLocation(ctx, record.peer)?.takeIf { it.isNotBlank() }
+                            } else null,
+                            if (showHistoryCarrier.value) {
+                                Util.numberCarrier(ctx, record.peer)?.takeIf { it.isNotBlank() }
+                            } else null,
+                        ).joinToString(" | ")
+                    }
+                    if (geoCarrierLabel.isNotEmpty()) {
+                        Text(
+                            text = geoCarrierLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = if (record.expanded) 2 else 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
 
-                            // Number
-                            var t = contact?.name ?: record.peer
-                            // Display Name (CNAP)
-                            if (!record.cnap.isNullOrEmpty()) {
-                                t += " (${record.cnap})"
-                            }
-                            Text(
-                                text = t,
-                                color = if (record.isBlocked()) C.error else C.success,
-                                fontSize = 18.sp,
-                                modifier = M.weight(1f)
-                            )
+                    // Row 3: Status pill (screening log trigger when expanded) + reporting indicator/button + test badge
+                    Row(
+                        modifier = M.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        val pillBg = if (isBlocked) {
+                            MaterialTheme.colorScheme.errorContainer
+                        } else {
+                            C.success.copy(alpha = 0.14f)
+                        }
+                        val pillContentColor = if (isBlocked) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            C.success
+                        }
+                        val pillBorderColor = if (isBlocked) {
+                            MaterialTheme.colorScheme.error.copy(alpha = if (record.expanded) 0.55f else 0.30f)
+                        } else {
+                            C.success.copy(alpha = if (record.expanded) 0.55f else 0.30f)
+                        }
 
+                        Box(modifier = M.weight(1f)) {
                             if (record.expanded) {
-                                SimAndTime()
-                            }
-                        }
+                                val screeningLogTrigger = remember { mutableStateOf(false) }
 
-                        // Row 2: Geolocation | Carrier
-                        val label = remember(record.peer, showHistoryGeoLocation.value, showHistoryCarrier.value) {
-                            listOfNotNull(
-                                if (showHistoryGeoLocation.value) Util.numberGeoLocation(ctx, record.peer) else null,
-                                if (showHistoryCarrier.value) Util.numberCarrier(ctx, record.peer) else null,
-                            ).joinToString(" | ")
-                        }
-
-                        if (label.isNotEmpty()) {
-                            Text(
-                                text = label,
-                                style = TextStyle(
-                                    fontSize = 12.sp,
-                                    color = C.textGrey.slightDiff(),
-                                    fontWeight = FontWeight.W500,
-                                ),
-                                modifier = M.padding(start = if (!record.expanded) 4.dp else 0.dp),
-                            )
-                        }
-
-                        // Row 3: Block Reason
-                        RowVCenterSpaced(4, M.padding(vertical = if(record.expanded) 4.dp else 0.dp)) {
-                            // Show a label when not expanded, and a clickable button when expanded
-                            if (record.expanded) {
-                                val trigger = remember { mutableStateOf(false) }
-
-                                // Show full screening log
                                 PopupDialog(
-                                    trigger = trigger,
-                                    popupSize = PopupSize(maxWidthPercentage = 0.9f, minWidthDp = 320, maxWidthDp = 1200),
+                                    trigger = screeningLogTrigger,
+                                    popupSize = PopupSize(
+                                        maxWidthPercentage = 0.9f,
+                                        minWidthDp = 320,
+                                        maxWidthDp = 1200,
+                                    ),
                                 ) {
-                                    val annotatedLog = remember {
+                                    val annotatedLog = remember(record.fullScreeningLog) {
                                         try {
                                             val t = PermissiveJson.decodeFromString<MarkupText>(
-                                                record.fullScreeningLog?: ""
+                                                record.fullScreeningLog ?: ""
                                             )
                                             t.toAnnotatedString()
                                         } catch (_: Exception) {
@@ -218,124 +300,115 @@ fun HistoryCard(
                                     }
                                     Text(
                                         text = annotatedLog,
-                                        inlineContent = priorityInlineMap()
+                                        inlineContent = priorityInlineMap(),
                                     )
                                 }
 
-                                // Block Reason
-                                Row(M.weight(1f)) {
-                                    Button(
-                                        contentPadding = PaddingValues(BUTTON_H_PADDING.dp, 2.dp),
-                                        borderWidth = 0.5.dp,
-                                        borderColor = C.textGrey,
-                                        shape = RoundedCornerShape(BUTTON_CORNER_RADIUS.dp),
-                                        onClick = {
-                                            trigger.value = true
-                                        },
-                                        content = {
-                                            RowVCenterSpaced(2) {
-                                                // Show a yellow "!" if anything went wrong during screening, e.g. ApiQuery timed out
-                                                if (record.anythingWrongScreening) {
-                                                    ResIcon16(R.drawable.ic_exclamation, color = C.warning)
-                                                }
-
-                                                r.ResultReason(true)
-                                            }
-                                        }
-                                    )
-                                }
-                            } else { // record not expanded
-                                RowVCenterSpaced(2, modifier = M.weight(1f)) {
-                                    // Show a yellow "!" if anything went wrong during screening, e.g. ApiQuery timed out
-                                    if (record.anythingWrongScreening) {
-                                        ResIcon16(R.drawable.ic_exclamation, color = C.warning)
-                                    }
-                                    r.ResultReason(false)
-                                }
-                            }
-
-                            // Auto/Manual Report Log
-                            if (record.autoReportingLog != null) {
-                                val trigger = remember { mutableStateOf(false) }
-                                val iconColor = if (record.anythingWrongReporting) C.warning else C.success
-
-                                if (record.expanded) {
-                                    // Show full screening log
-                                    PopupDialog(
-                                        trigger = trigger,
-                                        popupSize = PopupSize(maxWidthPercentage = 0.9f, minWidthDp = 320, maxWidthDp = 1200),
+                                Surface(
+                                    onClick = { screeningLogTrigger.value = true },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = pillBg,
+                                    contentColor = pillContentColor,
+                                    border = BorderStroke(0.75.dp, pillBorderColor),
+                                ) {
+                                    RowVCenterSpaced(
+                                        space = 4,
+                                        modifier = M.padding(horizontal = 8.dp, vertical = 4.dp),
                                     ) {
-                                        val annotatedLog = remember {
-                                            try {
-                                                val t = PermissiveJson.decodeFromString<MarkupText>(
-                                                    record.autoReportingLog
-                                                )
-                                                t.toAnnotatedString()
-                                            } catch (_: Exception) {
-                                                AnnotatedString("")
-                                            }
+                                        if (record.anythingWrongScreening) {
+                                            ResIcon16(R.drawable.ic_exclamation, color = C.warning)
                                         }
-                                        Text(
-                                            text = annotatedLog,
+                                        Box(modifier = M.weight(1f, fill = false)) {
+                                            r.ResultReason(true)
+                                        }
+                                        ResIcon(
+                                            iconId = R.drawable.ic_log,
+                                            color = pillContentColor.copy(alpha = 0.8f),
+                                            modifier = M.size(14.dp),
                                         )
                                     }
-                                    Button(
-                                        borderWidth = 0.5.dp,
-                                        borderColor = iconColor,
-                                        shape = RoundedCornerShape(BUTTON_CORNER_RADIUS.dp),
-                                        onClick = {
-                                            trigger.value = true
-                                        },
-                                        content = {
-                                            ResIcon20(
-                                                iconId = R.drawable.ic_upload_to_cloud,
-                                                color = iconColor,
-                                            )
+                                }
+                            } else {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = pillBg,
+                                    contentColor = pillContentColor,
+                                    border = BorderStroke(0.5.dp, pillBorderColor),
+                                ) {
+                                    RowVCenterSpaced(
+                                        space = 4,
+                                        modifier = M.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    ) {
+                                        if (record.anythingWrongScreening) {
+                                            ResIcon16(R.drawable.ic_exclamation, color = C.warning)
                                         }
-                                    )
-                                } else {
-                                    ResIcon20(
-                                        iconId = R.drawable.ic_upload_to_cloud,
-                                        color = iconColor,
-                                    )
+                                        r.ResultReason(false)
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    // 3. SIM / Time (only when not expanded)
-                    if (!record.expanded) {
-                        SimAndTime(M.heightIn(ItemHeight.dp))
+                        // Auto/Manual Report Log
+                        if (record.autoReportingLog != null) {
+                            val reportLogTrigger = remember { mutableStateOf(false) }
+                            val iconColor = if (record.anythingWrongReporting) C.warning else C.success
+
+                            if (record.expanded) {
+                                PopupDialog(
+                                    trigger = reportLogTrigger,
+                                    popupSize = PopupSize(
+                                        maxWidthPercentage = 0.9f,
+                                        minWidthDp = 320,
+                                        maxWidthDp = 1200,
+                                    ),
+                                ) {
+                                    val annotatedLog = remember(record.autoReportingLog) {
+                                        try {
+                                            val t = PermissiveJson.decodeFromString<MarkupText>(
+                                                record.autoReportingLog
+                                            )
+                                            t.toAnnotatedString()
+                                        } catch (_: Exception) {
+                                            AnnotatedString("")
+                                        }
+                                    }
+                                    Text(text = annotatedLog)
+                                }
+
+                                Surface(
+                                    onClick = { reportLogTrigger.value = true },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = iconColor.copy(alpha = 0.14f),
+                                    border = BorderStroke(0.5.dp, iconColor.copy(alpha = 0.5f)),
+                                ) {
+                                    Box(modifier = M.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                        ResIcon18(
+                                            iconId = R.drawable.ic_upload_to_cloud,
+                                            color = iconColor,
+                                        )
+                                    }
+                                }
+                            } else {
+                                ResIcon18(
+                                    iconId = R.drawable.ic_upload_to_cloud,
+                                    color = iconColor,
+                                )
+                            }
+                        }
+
+                        // Test Tube indicator
+                        if (record.isTest) {
+                            ResIcon16(
+                                iconId = R.drawable.ic_tube,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                 }
-
-                // Report Number / SMS Content
-                r.ExpandedContent(forType, record)
             }
 
-            // Unread red dot
-            if (!record.read) {
-                Canvas(
-                    modifier = Modifier
-                        .size(4.dp)
-                        .align(Alignment.TopEnd)
-                        .offset(x = (-6).dp, y = (6).dp)
-                ) {
-                    drawCircle(color = C.error, radius = size.minDimension / 2)
-                }
-            }
-
-            // Test Tube
-            if (record.isTest) {
-                ResIcon(
-                    R.drawable.ic_tube,
-                    color = C.teal200,
-                    modifier = M
-                        .size(16.dp)
-                        .align(Alignment.BottomEnd)
-                        .offset(x = (-4).dp, y = (-4).dp)
-                )
-            }
+            // Report Number / SMS Content
+            r.ExpandedContent(forType, record)
         }
     }
 }
