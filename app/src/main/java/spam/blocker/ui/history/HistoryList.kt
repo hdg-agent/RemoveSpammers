@@ -129,24 +129,26 @@ fun HistoryList(
 
     LazyScrollbar(state = lazyState, modifier = modifier) {
         IndicatorsWrapper(vm) { indicatorChecker, forceRefreshIndicators ->
+            val indicatorDispatcher = remember { Dispatchers.IO.limitedParallelism(1) }
             LazyColumn(
                 state = lazyState,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(top = 4.dp, bottom = 84.dp),
             ) {
                 itemsIndexed(items = vm.records, key = { _, it -> it.id }) { _, record ->
-                    val indicators = remember { mutableStateOf(listOf<Indicator>()) }
+                    val indicators = remember(showIndicator) { mutableStateOf(listOf<Indicator>()) }
 
-                    LaunchedEffect(record.id, showIndicator, forceRefreshIndicators) {
-                        indicators.value = if (showIndicator)
-                            indicatorChecker(
-                                record.peer,
-                                record.cnap,
-                                record.extraInfo,
-                                record.simSlot
-                            )
-                        else
-                            listOf()
+                    if (showIndicator) {
+                        LaunchedEffect(record.id, forceRefreshIndicators) {
+                            indicators.value = withContext(indicatorDispatcher) {
+                                indicatorChecker(
+                                    record.peer,
+                                    record.cnap,
+                                    record.extraInfo,
+                                    record.simSlot
+                                )
+                            }
+                        }
                     }
                     HistoryContextMenuWrapper(vm, record) { contextMenuExpanded ->
                         key(vm.multiSelect.value) {
