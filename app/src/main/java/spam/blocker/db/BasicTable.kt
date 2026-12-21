@@ -86,13 +86,14 @@ abstract class BasicTable<T>(
 
     fun listAll(
         ctx: Context,
+        columns: String = "*",
         whereClause: String? = null,
         whereParams: Array<String>? = null,
         groupBy: String? = null,
         orderBy: String? = null,
         limit: Int? = null
     ): List<T> {
-        var sql = "SELECT * FROM $tableName"
+        var sql = "SELECT $columns FROM $tableName"
 
         whereClause?.let { sql += " WHERE $it" }
         groupBy?.let { sql += " GROUP BY $it" }

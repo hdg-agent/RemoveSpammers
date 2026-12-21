@@ -149,8 +149,25 @@ abstract class HistoryTable(
         stmt.bindLong(baseIndex + 13, if (item.anythingWrongReporting) 1 else 0)
     }
 
-    fun listRecords(ctx: Context): List<HistoryRecord> {
-        return listAll(ctx, orderBy = "$COLUMN_TIME DESC")
+    private fun columnsWithoutFullLog(ctx: Context): String {
+        val db = Db.getInstance(ctx).readableDatabase
+        return db.rawQuery("SELECT * FROM ${tableName()} LIMIT 0", null).use { cursor ->
+            cursor.columnNames.joinToString(", ") {
+                if (it == COLUMN_FULL_SCREENING_LOG) "NULL AS \"$it\"" else "\"$it\""
+            }
+        }
+    }
+
+    fun listRecords(ctx: Context, withFullLog: Boolean = true): List<HistoryRecord> {
+        val columns = if (withFullLog) "*" else columnsWithoutFullLog(ctx)
+        return listAll(ctx, columns = columns, orderBy = "$COLUMN_TIME DESC")
+    }
+
+    fun getFullScreeningLog(ctx: Context, id: Long): String? {
+        val sql = "SELECT $COLUMN_FULL_SCREENING_LOG FROM ${tableName()} WHERE $COLUMN_ID = ?"
+        return Db.getInstance(ctx).readableDatabase.rawQuery(sql, arrayOf(id.toString())).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getStringOrNull(0) else null
+        }
     }
 
     fun countBlockedNonTest(ctx: Context): Int {

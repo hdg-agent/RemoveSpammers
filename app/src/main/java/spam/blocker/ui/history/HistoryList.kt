@@ -33,7 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import spam.blocker.R
+import spam.blocker.db.HistoryRecord
 import spam.blocker.def.Def
 import spam.blocker.ui.M
 import spam.blocker.ui.history.HistoryOptions.historyTimeColors
@@ -179,15 +183,32 @@ fun HistoryList(
                                         if (idx != -1) {
                                             val rec = vm.records[idx]
                                             val appCtx = ctx.applicationContext
+                                            val fullRecord = CompletableDeferred<HistoryRecord>()
 
                                             // 1. remove from ArrayList
                                             vm.records.removeAt(idx)
 
-                                            // 2. delete from db off main thread & refresh home screen widgets
+                                            // 2. load fullScreeningLog before deleting from db off main thread & refresh home screen widgets
                                             val deleteJob = vm.launchInViewModel {
-                                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                                    vm.table.deleteById(appCtx, rec.id)
+                                                val restored = try {
+                                                    withContext(Dispatchers.IO) {
+                                                        val fullLog = rec.fullScreeningLog
+                                                            ?: vm.table.getFullScreeningLog(appCtx, rec.id)
+                                                        val recordWithLog = if (fullLog != null) {
+                                                            rec.copy(fullScreeningLog = fullLog)
+                                                        } else {
+                                                            rec
+                                                        }
+                                                        vm.table.deleteById(appCtx, rec.id)
+                                                        recordWithLog
+                                                    }
+                                                } catch (e: Throwable) {
+                                                    if (!fullRecord.isCompleted) {
+                                                        fullRecord.complete(rec)
+                                                    }
+                                                    throw e
                                                 }
+                                                fullRecord.complete(restored)
                                                 WidgetUpdater.refreshAll(appCtx)
                                             }
 
@@ -198,10 +219,11 @@ fun HistoryList(
                                                 undeleteLabel,
                                             ) {
                                                 vm.launchInViewModel {
-                                                    vm.records.add(idx.coerceIn(0, vm.records.size), rec)
-                                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                    val restored = fullRecord.await()
+                                                    vm.records.add(idx.coerceIn(0, vm.records.size), restored)
+                                                    withContext(Dispatchers.IO) {
                                                         deleteJob.join()
-                                                        vm.table.addWithId(appCtx, rec)
+                                                        vm.table.addWithId(appCtx, restored)
                                                     }
                                                     WidgetUpdater.refreshAll(appCtx)
                                                 }

@@ -22,7 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,9 +39,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import spam.blocker.G
 import spam.blocker.R
+import spam.blocker.db.CallTable
 import spam.blocker.db.HistoryRecord
+import spam.blocker.db.SmsTable
+import spam.blocker.def.Def
 import spam.blocker.service.checker.parseCheckResultFromDb
 import spam.blocker.ui.M
 import spam.blocker.ui.history.HistoryOptions.forceShowSIM
@@ -323,10 +330,23 @@ fun HistoryCard(
                                         maxWidthDp = 1200,
                                     ),
                                 ) {
-                                    val annotatedLog = remember(record.fullScreeningLog) {
+                                    val fullLog by produceState<String?>(
+                                        initialValue = record.fullScreeningLog,
+                                        record.id,
+                                        record.fullScreeningLog,
+                                        forType,
+                                    ) {
+                                        if (value == null) {
+                                            value = withContext(Dispatchers.IO) {
+                                                val table = if (forType == Def.ForNumber) CallTable() else SmsTable()
+                                                table.getFullScreeningLog(appCtx, record.id)
+                                            }
+                                        }
+                                    }
+                                    val annotatedLog = remember(fullLog) {
                                         try {
                                             val t = PermissiveJson.decodeFromString<MarkupText>(
-                                                record.fullScreeningLog ?: ""
+                                                fullLog ?: ""
                                             )
                                             t.toAnnotatedString()
                                         } catch (_: Exception) {
