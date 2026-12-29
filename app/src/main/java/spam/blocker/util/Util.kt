@@ -15,6 +15,7 @@ import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.LocaleList
@@ -26,6 +27,7 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 import android.provider.Telephony
 import android.provider.Telephony.Sms
+import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.Modifier
@@ -1033,19 +1035,54 @@ object Util {
         return ongoingEvents
     }
 
-    fun isInCall(ctx: Context): Boolean {
-        if (!Permission.phoneState.isGranted) {
-            return false
+    internal fun isAudioModeInCall(audioMode: Int?): Boolean =
+        audioMode == AudioManager.MODE_IN_CALL ||
+            audioMode == AudioManager.MODE_IN_COMMUNICATION
+
+    internal fun resolveInCallState(
+        audioMode: Int?,
+        hasPhoneStatePermission: Boolean,
+        queryTelecomInCall: () -> Boolean,
+        onSecurityException: (SecurityException) -> Unit = {},
+        onError: (Exception) -> Unit = {},
+    ): Boolean {
+        // 1. Fast permissionless check first
+        if (isAudioModeInCall(audioMode)) {
+            return true
         }
+
+        // 2. Official Telecom check when permission is available
+        if (!hasPhoneStatePermission) return false
 
         return try {
-            val manager = ctx.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-
-            manager.callState == TelephonyManager.CALL_STATE_OFFHOOK
-        } catch (_: Exception) {
-            loge("isInCall(): no telephony service")
+            queryTelecomInCall()
+        } catch (e: SecurityException) {
+            onSecurityException(e)
+            false
+        } catch (e: Exception) {
+            onError(e)
             false
         }
+    }
+
+    fun isInCall(ctx: Context): Boolean {
+        val audioManager = ctx.getSystemService(AudioManager::class.java)
+        return resolveInCallState(
+            audioMode = audioManager?.mode,
+            hasPhoneStatePermission = Permission.phoneState.isGranted,
+            queryTelecomInCall = {
+                try {
+                    val telecomManager = ctx.getSystemService(TelecomManager::class.java)
+                    telecomManager?.isInCall == true
+                } catch (e: SecurityException) {
+                    logw("isInCall(): telecom restricted: ${e.message}")
+                    false
+                } catch (e: Exception) {
+                    loge("isInCall(): telecom check failed: ${e.message}")
+                    false
+                }
+            },
+        )
     }
 
     // Scale icons 6m -> 100kb, for use in notification channels

@@ -395,26 +395,32 @@ class BySTIR(
     }
 
     override fun resultReasonStr(ctx: Context): String {
-        return when (stirResult) {
-            Connection.VERIFICATION_STATUS_NOT_VERIFIED -> "${ctx.getString(R.string.stir_attestation)} ${
-                ctx.getString(
-                    R.string.unverified
-                )
-            }"
+        return describeStatus(ctx, stirResult)
+    }
 
-            Connection.VERIFICATION_STATUS_PASSED -> "${ctx.getString(R.string.stir_attestation)} ${
-                ctx.getString(
-                    R.string.valid
-                )
-            }"
+    companion object {
+        fun describeStatus(ctx: Context, stirResult: Int): String {
+            return when (stirResult) {
+                Connection.VERIFICATION_STATUS_NOT_VERIFIED -> "${ctx.getString(R.string.stir_attestation)} ${
+                    ctx.getString(
+                        R.string.unverified
+                    )
+                }"
 
-            Connection.VERIFICATION_STATUS_FAILED -> "${ctx.getString(R.string.stir_attestation)} ${
-                ctx.getString(
-                    R.string.spoof
-                )
-            }"
+                Connection.VERIFICATION_STATUS_PASSED -> "${ctx.getString(R.string.stir_attestation)} ${
+                    ctx.getString(
+                        R.string.valid
+                    )
+                }"
 
-            else -> ctx.getString(R.string.stir_attestation)
+                Connection.VERIFICATION_STATUS_FAILED -> "${ctx.getString(R.string.stir_attestation)} ${
+                    ctx.getString(
+                        R.string.spoof
+                    )
+                }"
+
+                else -> ctx.getString(R.string.stir_attestation)
+            }
         }
     }
 }

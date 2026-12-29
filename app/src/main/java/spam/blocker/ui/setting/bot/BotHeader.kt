@@ -16,6 +16,7 @@ import spam.blocker.R
 import spam.blocker.db.Bot
 import spam.blocker.db.BotTable
 import spam.blocker.db.reScheduleBot
+import spam.blocker.domain.SettingsVisibilityPolicy
 import spam.blocker.service.bot.InterceptCall
 import spam.blocker.service.bot.InterceptSms
 import spam.blocker.service.bot.Schedule
@@ -30,6 +31,7 @@ import spam.blocker.ui.widgets.MenuButton
 import spam.blocker.ui.widgets.Str
 import spam.blocker.ui.widgets.StrokeButton
 import spam.blocker.util.MyJson
+import spam.blocker.util.Util
 import java.util.UUID
 
 
@@ -54,6 +56,7 @@ fun BotHeader(
 ) {
     val C = G.palette
     val ctx = LocalContext.current
+    val hasNetworkPermission = remember(ctx) { Util.hasInternetPermission(ctx) }
 
     val initialBotToEdit = remember { mutableStateOf(Bot()) }
 
@@ -115,7 +118,7 @@ fun BotHeader(
         setupDialog?.Compose(setupTrigger)
     }
 
-    val dropdownItems = remember {
+    val dropdownItems = remember(hasNetworkPermission) {
         val ret = mutableListOf(
             LabelItem(
                 label = ctx.getString(R.string.customize),
@@ -133,27 +136,34 @@ fun BotHeader(
             },
             DividerItem(),
         )
-        ret += BotPresets.map { preset ->
-            LabelItem(
-                label = ctx.getString(preset.descId),
-                tooltip = preset.tooltip(ctx)
-            ) {
-                tappedPreset = preset
+        ret += BotPresets
+            .filter { preset ->
+                SettingsVisibilityPolicy.isNetworkFeatureAvailable(
+                    requiresNetwork = preset.requiresNetwork,
+                    hasNetworkPermission = hasNetworkPermission,
+                )
+            }
+            .map { preset ->
+                LabelItem(
+                    label = ctx.getString(preset.descId),
+                    tooltip = preset.tooltip(ctx)
+                ) {
+                    tappedPreset = preset
 
-                G.permissionChain.ask(ctx, preset.requiredPermissions) { isGranted ->
-                    if (isGranted) {
-                        // If the preset requires authentication, such as PhoneBlock OAuth,
-                        //  show an OAuth dialog.
-                        // Otherwise, just create the bot.
-                        if(preset.setupDialog == null) {
-                            preset.doAdd!!(ctx)
-                        } else {
-                            setupTrigger.value = true
+                    G.permissionChain.ask(ctx, preset.requiredPermissions) { isGranted ->
+                        if (isGranted) {
+                            // If the preset requires authentication, such as PhoneBlock OAuth,
+                            //  show an OAuth dialog.
+                            // Otherwise, just create the bot.
+                            if(preset.setupDialog == null) {
+                                preset.doAdd!!(ctx)
+                            } else {
+                                setupTrigger.value = true
+                            }
                         }
                     }
                 }
             }
-        }
         ret
     }
 

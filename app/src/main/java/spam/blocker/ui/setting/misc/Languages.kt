@@ -30,32 +30,32 @@ class Lang(
     val code: String, // "de", "en", ...
     val emoji: String? = null, // "🇩🇪", "🇬🇧", ...
     val iconId: Int? = null, // show svg icon if there is no standard emoji for this language.
+    val displayName: String? = null,
 )
 
 val languages = listOf(
-    Lang("ar", null, R.drawable.ic_flag_arabic),
-    Lang("ca", null, R.drawable.ic_flag_catalan),
-    Lang("de", "🇩🇪"),
-    Lang("en", "🇬🇧"),
-    Lang("es", "🇪🇸"),
-    Lang("fa", "🇮🇷"),
-    Lang("fr", "🇫🇷"),
-    Lang("gal", null, R.drawable.ic_flag_galician),
-    Lang("in", "🇮🇩"),
-    Lang("it", "🇮🇹"),
-    Lang("iw", "🇮🇱"),
-    Lang("ja", "🇯🇵"),
-    Lang("pt-rBR", "🇧🇷"),
-    Lang("ru", "🇷🇺"),
-    Lang("tr", "🇹🇷"),
-    Lang("uk", "🇺🇦"),
-    Lang("zh-rCN", "🇨🇳"),
-    Lang("zh-rTW", "🇹🇼"),
-
+    Lang("ar", null, R.drawable.ic_flag_arabic, "العربية"),
+    Lang("ca", null, R.drawable.ic_flag_catalan, "Català"),
+    Lang("de", "🇩🇪", displayName = "Deutsch"),
+    Lang("en", "🇬🇧", displayName = "English"),
+    Lang("es", "🇪🇸", displayName = "Español"),
+    Lang("fa", "🇮🇷", displayName = "فارسی"),
+    Lang("fr", "🇫🇷", displayName = "Français"),
+    Lang("gal", null, R.drawable.ic_flag_galician, "Galego"),
+    Lang("in", "🇮🇩", displayName = "Indonesia"),
+    Lang("it", "🇮🇹", displayName = "Italiano"),
+    Lang("iw", "🇮🇱", displayName = "עברית"),
+    Lang("ja", "🇯🇵", displayName = "日本語"),
+    Lang("pt-rBR", "🇧🇷", displayName = "Português"),
+    Lang("ru", "🇷🇺", displayName = "Русский"),
+    Lang("tr", "🇹🇷", displayName = "Türkçe"),
+    Lang("uk", "🇺🇦", displayName = "Українська"),
+    Lang("zh-rCN", "🇨🇳", displayName = "简体中文"),
+    Lang("zh-rTW", "🇹🇼", displayName = "繁體中文"),
 )
 
 @Composable
-fun Language() {
+fun LanguagePicker() {
     val ctx = LocalContext.current
     val spf = spf.Global(ctx)
 
@@ -65,19 +65,26 @@ fun Language() {
 
     val items = remember {
         // concat "Follow System" and all languages
-        val all = listOf<Lang>(
+        val all = listOf(
             Lang("", ctx.getString(R.string.system))
         ) + languages
 
         all.map { lang ->
+            val text = lang.displayName ?: lang.code
+            val label = if (lang.emoji != null) {
+                if (text.isEmpty()) lang.emoji else "${lang.emoji}  $text"
+            } else {
+                text
+            }
             LabelItem(
                 id = lang.code,
-                label = if (lang.emoji != null) "${lang.emoji}${if (lang.code.isEmpty()) "" else "  " + lang.code}" else lang.code,
+                label = label,
                 leadingIcon = if (lang.iconId != null) {
                     { ResIcon(lang.iconId, modifier = M.size(20.dp), color = Color.Unspecified) }
                 } else null,
                 onClick = {
                     spf.language = lang.code
+                    currLangCode = lang.code
 
                     if (Build.VERSION.SDK_INT >= ANDROID_13) {
                         Util.setLocale(ctx, lang.code)
@@ -97,16 +104,20 @@ fun Language() {
         }
     }
 
+    ComboBox(
+        items,
+        selected,
+        displayType = ComboDisplayType.IconLabel
+    )
+}
 
+@Composable
+fun Language() {
     LabeledRow(
         R.string.language,
         helpTooltip = Str(R.string.help_language),
         content = {
-            ComboBox(
-                items,
-                selected,
-                displayType = ComboDisplayType.IconLabel
-            )
+            LanguagePicker()
         }
     )
 }

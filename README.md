@@ -31,7 +31,11 @@
   - **Protection Toggle (`2×1`)**: Instant protection switch and today's block counter.
   - **Stats Summary (`4×2`)**: Today, 7-day Calls, and 7-day SMS cards with rule/DB summary and deep links.
   - **Recent Blocked (`4×3`)**: Live scrollable feed of the latest blocked numbers and reasons.
-- **Custom Brand Identity & Modern Navigation**: Faceted shield adaptive & monochrome icons, updated Quick Settings tile glyphs, Android SplashScreen API (`enableOnBackInvokedCallback="true"`), 4-tab navigation (`Home`, `Calls`, `SMS`, `Rules`), and off-main-thread SQLite/contact loading with LRU avatar caching.
+- **Simple & Expert Settings Modes (`Settings` tab)**:
+  - Approachable Material 3 **Simple Mode** by default with plain-language filter cards, native language names, and an instant **Simple | Expert** switcher for power-user regex rules, priorities, STIR/SHAKEN, local AI, and offline workflows.
+- **French ARCEP Telemarketing Protection**:
+  - Built-in one-tap protection for all 22 official French ARCEP commercial telemarketing prefixes (12 Mainland + 10 Overseas across Décisions 2022-1583 and 2025-2215) using exact-length normalized matching with zero foreign false positives and civic general-interest numbers excluded.
+- **Custom Brand Identity & Modern Navigation**: Faceted shield adaptive & monochrome icons, updated Quick Settings tile glyphs, Android SplashScreen API (`enableOnBackInvokedCallback="true"`), 4-tab navigation (`Home`, `Calls`, `SMS`, `Settings`), and off-main-thread SQLite/contact loading with LRU avatar caching.
 - **Play Store Ready (`API 36+`)**: Targets **Android 16 (`targetSdk = 36`)**, compiles against `API 37`, disables AAB locale splitting for reliable in-app language switching, and enforces signed R8 `.apk` + `.aab` releases.
 
 ---
@@ -51,10 +55,10 @@ RemoveSpammers screens calls and SMS notifications locally without replacing you
 |---|---|
 | **Contacts & Verification** | Contacts, Contact Groups, Contact Prefix ranges (`xxxx11`–`xxxx99`), STIR/SHAKEN attestation |
 | **Smart Call Allowance** | Repeated Calls, Dialed Numbers, Answered Numbers, Emergency Call window, Recent Apps, Push Alert, SMS Alert |
-| **Local Spam Filtering** | Imported local Spam Databases (JSON/CSV/TXT), Geolocation & Carrier rules (`libphonenumber`), Local Naive Bayes SMS AI, SMS Bomb OTP flood blocking, Meeting Mode, Off Time |
+| **Local Spam Filtering** | French ARCEP Telemarketing preset (22 official prefixes), imported local Spam Databases (JSON/CSV/TXT), Geolocation & Carrier rules (`libphonenumber`), Local Naive Bayes SMS AI, SMS Bomb OTP flood blocking, Meeting Mode, Off Time |
 | **Regex & Local Automation** | Regex workflows for numbers, CNAP, and SMS content; Quick Copy extraction; Schedule & Calendar automation; Rule Testing & compressed JSON backup/restore |
 
-> **Offline Policy Note**: Online-only HTTP query/reporting features inherited from upstream code are hidden and blocked at runtime (`SecurityException` guard) because network permissions are stripped from all RemoveSpammers builds. Existing rule/config schemas remain preserved for backup compatibility.
+> **Offline Policy Note**: Online-only HTTP query/reporting sections, network-dependent workflow presets (`PhoneBlock`, `FTC Do Not Call`, `Remote Setup`), HTTP/CookieJar workflow actions, and API backup export categories are hidden in offline builds and blocked at runtime (`SecurityException` guard) because network permissions are stripped from all RemoveSpammers builds. Existing rule/config schemas remain preserved for backup import/export compatibility.
 
 ---
 
@@ -113,6 +117,6 @@ Product flavors:
 
 ## Origin, Attribution & License
 
-RemoveSpammers is built on top of [**aj3423/SpamBlocker**](https://github.com/aj3423/SpamBlocker) (baseline [`ee6d03f`](https://github.com/aj3423/SpamBlocker/commit/ee6d03f) / `v5.21`), created by **aj3423**.
+RemoveSpammers is built on top of [**aj3423/SpamBlocker**](https://github.com/aj3423/SpamBlocker) (tag `v5.21`, selectively synced through [`ab4410d`](https://github.com/aj3423/SpamBlocker/commit/ab4410d)), created by **aj3423**.
 
 Licensed under the **MIT License** — see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

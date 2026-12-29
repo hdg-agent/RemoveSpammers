@@ -1,5 +1,6 @@
 package spam.blocker.util
 
+import android.media.AudioManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -177,5 +178,94 @@ class CoreLogicUnitTest {
             "®",
             listOf(Def.FLAG_REGEX_RAW_NUMBER, 1 shl 29).toRegexFlagsStr(),
         )
+    }
+
+    @Test
+    fun isAudioModeInCallMatchesCellularAndVoipModesOnly() {
+        assertTrue(Util.isAudioModeInCall(AudioManager.MODE_IN_CALL))
+        assertTrue(Util.isAudioModeInCall(AudioManager.MODE_IN_COMMUNICATION))
+
+        assertFalse(Util.isAudioModeInCall(AudioManager.MODE_NORMAL))
+        assertFalse(Util.isAudioModeInCall(AudioManager.MODE_RINGTONE))
+        assertFalse(Util.isAudioModeInCall(AudioManager.MODE_CALL_SCREENING))
+        assertFalse(Util.isAudioModeInCall(null))
+    }
+
+    @Test
+    fun resolveInCallStateShortCircuitsOnAudioModeWithoutPermissionOrTelecomQuery() {
+        var telecomQueried = false
+        val queryTelecom = {
+            telecomQueried = true
+            false
+        }
+
+        assertTrue(
+            Util.resolveInCallState(
+                audioMode = AudioManager.MODE_IN_CALL,
+                hasPhoneStatePermission = false,
+                queryTelecomInCall = queryTelecom,
+            ),
+        )
+        assertTrue(
+            Util.resolveInCallState(
+                audioMode = AudioManager.MODE_IN_COMMUNICATION,
+                hasPhoneStatePermission = false,
+                queryTelecomInCall = queryTelecom,
+            ),
+        )
+        assertFalse(telecomQueried, "AudioManager fast-path should not query TelecomManager")
+    }
+
+    @Test
+    fun resolveInCallStateGatesTelecomOnPermissionAndHandlesExceptions() {
+        var telecomQueried = false
+        assertFalse(
+            Util.resolveInCallState(
+                audioMode = AudioManager.MODE_NORMAL,
+                hasPhoneStatePermission = false,
+                queryTelecomInCall = {
+                    telecomQueried = true
+                    true
+                },
+            ),
+        )
+        assertFalse(telecomQueried, "TelecomManager must not be queried without phoneState permission")
+
+        assertTrue(
+            Util.resolveInCallState(
+                audioMode = AudioManager.MODE_NORMAL,
+                hasPhoneStatePermission = true,
+                queryTelecomInCall = { true },
+            ),
+        )
+        assertFalse(
+            Util.resolveInCallState(
+                audioMode = null,
+                hasPhoneStatePermission = true,
+                queryTelecomInCall = { false },
+            ),
+        )
+
+        var securityCaught = false
+        assertFalse(
+            Util.resolveInCallState(
+                audioMode = AudioManager.MODE_RINGTONE,
+                hasPhoneStatePermission = true,
+                queryTelecomInCall = { throw SecurityException("restricted") },
+                onSecurityException = { securityCaught = true },
+            ),
+        )
+        assertTrue(securityCaught)
+
+        var errorCaught = false
+        assertFalse(
+            Util.resolveInCallState(
+                audioMode = AudioManager.MODE_NORMAL,
+                hasPhoneStatePermission = true,
+                queryTelecomInCall = { throw IllegalStateException("service unavailable") },
+                onError = { errorCaught = true },
+            ),
+        )
+        assertTrue(errorCaught)
     }
 }

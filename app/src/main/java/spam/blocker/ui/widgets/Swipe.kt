@@ -3,17 +3,14 @@
 package spam.blocker.ui.widgets
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
-import androidx.compose.foundation.gestures.FlingBehavior
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.ScrollScope
-import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,11 +38,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -55,10 +58,12 @@ import spam.blocker.ui.M
 import spam.blocker.util.Lambda
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sign
 
 
 const val AnimationDuration = 200
 private const val QuickSwipeVelocityThreshold = 1_000f
+private const val HorizontalDominance = 2f
 
 enum class Anchor { Left, Center, Right }
 
@@ -109,9 +114,7 @@ fun SwipeWrapper(
     val currentLeft by rememberUpdatedState(left)
     val currentRight by rememberUpdatedState(right)
 
-    val flingBehavior = remember(state, openOffsetPx, minimalQuickSwipeOffsetPx) {
-        DistanceOnlyFlingBehavior(state, openOffsetPx, minimalQuickSwipeOffsetPx)
-    }
+    val scope = rememberCoroutineScope()
 
 
     val alpha = remember {
@@ -168,10 +171,11 @@ fun SwipeWrapper(
                 .onSizeChanged{ size->
                     cardHeight =  (size.height / density.density).roundToInt()
                 }
-                .anchoredDraggable(
+                .horizontalSwipe(
                     state = state,
-                    orientation = Orientation.Horizontal,
-                    flingBehavior = flingBehavior
+                    swipeDistance = openOffsetPx,
+                    minimalQuickSwipeDistance = minimalQuickSwipeOffsetPx,
+                    scope = scope,
                 )
                 .offset {
                     IntOffset(
@@ -185,35 +189,112 @@ fun SwipeWrapper(
         }
 }
 
+private fun DraggableAnchors<Anchor>.hasAnchor(anchor: Anchor): Boolean {
+    return !positionOf(anchor).isNaN()
+}
+
 // Fixes issue: fast-short-swipe always trigger the swipe regardless of the swiping distance,
 // A workaround to https://issuetracker.google.com/issues/367660226
-private class DistanceOnlyFlingBehavior(
-    private val state: AnchoredDraggableState<Anchor>,
-    private val swipeDistance: Float,
-    private val minimalQuickSwipeDistance: Float,
-) : FlingBehavior {
-    override suspend fun ScrollScope.performFling(
-        initialVelocity: Float,
-    ): Float {
-        val currentOffset = state.requireOffset()
-        val isQuickSwipe = abs(initialVelocity) >= QuickSwipeVelocityThreshold
-        val targetOffset = when {
-            currentOffset <= -swipeDistance -> -swipeDistance
-            currentOffset >= swipeDistance -> swipeDistance
-            isQuickSwipe && currentOffset <= -minimalQuickSwipeDistance && initialVelocity < 0 -> -swipeDistance
-            isQuickSwipe && currentOffset >= minimalQuickSwipeDistance && initialVelocity > 0 -> swipeDistance
-            else -> 0f
+private fun settleTarget(
+    currentOffset: Float,
+    velocityX: Float,
+    swipeDistance: Float,
+    minimalQuickSwipeDistance: Float,
+    anchors: DraggableAnchors<Anchor>,
+): Anchor {
+    val isQuickSwipe = abs(velocityX) >= QuickSwipeVelocityThreshold
+    return when {
+        currentOffset <= -swipeDistance && anchors.hasAnchor(Anchor.Left) -> Anchor.Left
+        currentOffset >= swipeDistance && anchors.hasAnchor(Anchor.Right) -> Anchor.Right
+        isQuickSwipe && currentOffset <= -minimalQuickSwipeDistance && velocityX < 0 && anchors.hasAnchor(Anchor.Left) -> Anchor.Left
+        isQuickSwipe && currentOffset >= minimalQuickSwipeDistance && velocityX > 0 && anchors.hasAnchor(Anchor.Right) -> Anchor.Right
+        else -> Anchor.Center
+    }
+}
+
+// Only captures horizontal drags when |dx| > 2 * |dy| so vertical LazyColumn scrolling wins otherwise.
+private fun Modifier.horizontalSwipe(
+    state: AnchoredDraggableState<Anchor>,
+    swipeDistance: Float,
+    minimalQuickSwipeDistance: Float,
+    scope: CoroutineScope,
+): Modifier = pointerInput(state, swipeDistance, minimalQuickSwipeDistance) {
+    var settleJob: Job? = null
+    val touchSlop = viewConfiguration.touchSlop
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        val velocityTracker = VelocityTracker()
+        velocityTracker.addPosition(down.uptimeMillis, down.position)
+
+        var totalDelta = Offset.Zero
+        var isHorizontal: Boolean? = null
+
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            if (!change.pressed) {
+                break
+            }
+
+            val delta = change.positionChange()
+            velocityTracker.addPosition(change.uptimeMillis, change.position)
+
+            if (isHorizontal == null) {
+                if (change.isConsumed) {
+                    break
+                }
+                totalDelta += delta
+                val absX = abs(totalDelta.x)
+                val absY = abs(totalDelta.y)
+                if (absX > touchSlop || absY > touchSlop) {
+                    val hasDirAnchor = if (totalDelta.x < 0f) {
+                        state.anchors.hasAnchor(Anchor.Left)
+                    } else {
+                        state.anchors.hasAnchor(Anchor.Right)
+                    }
+                    if (absX > absY * HorizontalDominance && hasDirAnchor) {
+                        isHorizontal = true
+                        settleJob?.cancel()
+                        change.consume()
+                        val minOffset = if (state.anchors.hasAnchor(Anchor.Left)) -swipeDistance else 0f
+                        val maxOffset = if (state.anchors.hasAnchor(Anchor.Right)) swipeDistance else 0f
+                        val startOffset = state.requireOffset()
+                        val initialDrag = if (abs(totalDelta.x) > touchSlop) {
+                            totalDelta.x - sign(totalDelta.x) * touchSlop
+                        } else {
+                            0f
+                        }
+                        state.dispatchRawDelta(
+                            (startOffset + initialDrag).coerceIn(minOffset, maxOffset) - startOffset
+                        )
+                    } else {
+                        isHorizontal = false
+                        break
+                    }
+                }
+            } else if (isHorizontal) {
+                if (delta != Offset.Zero) {
+                    change.consume()
+                    val minOffset = if (state.anchors.hasAnchor(Anchor.Left)) -swipeDistance else 0f
+                    val maxOffset = if (state.anchors.hasAnchor(Anchor.Right)) swipeDistance else 0f
+                    val cur = state.requireOffset()
+                    state.dispatchRawDelta((cur + delta.x).coerceIn(minOffset, maxOffset) - cur)
+                }
+            }
         }
-        var previousOffset = currentOffset
-        animate(
-            initialValue = currentOffset,
-            targetValue = targetOffset,
-            animationSpec = tween(),
-        ) { offset, _ ->
-            scrollBy(offset - previousOffset)
-            previousOffset = offset
+
+        if (isHorizontal == true) {
+            val target = settleTarget(
+                currentOffset = state.requireOffset(),
+                velocityX = velocityTracker.calculateVelocity().x,
+                swipeDistance = swipeDistance,
+                minimalQuickSwipeDistance = minimalQuickSwipeDistance,
+                anchors = state.anchors,
+            )
+            settleJob = scope.launch {
+                state.animateTo(target)
+            }
         }
-        return 0f
     }
 }
 

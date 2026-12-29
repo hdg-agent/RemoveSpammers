@@ -20,7 +20,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import spam.blocker.G
 import spam.blocker.R
+import spam.blocker.domain.SettingsVisibilityPolicy
 import spam.blocker.service.bot.ActionContext
+import spam.blocker.service.bot.CookieJar
+import spam.blocker.service.bot.HttpRequest
 import spam.blocker.service.bot.IAction
 import spam.blocker.service.bot.InterceptCall
 import spam.blocker.service.bot.botActions
@@ -42,6 +45,7 @@ import spam.blocker.ui.widgets.StrokeButton
 import spam.blocker.util.Clipboard
 import spam.blocker.util.JetpackTextLogger
 import spam.blocker.util.Lambda
+import spam.blocker.util.Util
 
 
 @Composable
@@ -186,11 +190,22 @@ fun ActionHeader(
     botId: Long? = null,
 ) {
     val C = G.palette
+    val ctx = LocalContext.current
+    val hasNetworkPermission = remember(ctx) { Util.hasInternetPermission(ctx) }
+    val filteredActions = remember(availableActions, hasNetworkPermission) {
+        availableActions.filter { action ->
+            val requiresNetwork = action is HttpRequest || action is CookieJar
+            SettingsVisibilityPolicy.isNetworkFeatureAvailable(
+                requiresNetwork = requiresNetwork,
+                hasNetworkPermission = hasNetworkPermission,
+            )
+        }
+    }
     val newTrigger = remember { mutableStateOf(false) }
     PopupDialog(
         trigger = newTrigger,
     ) {
-        availableActions.map { action ->
+        filteredActions.map { action ->
             ActionPresetCard(
                 action = action,
                 onClick = {

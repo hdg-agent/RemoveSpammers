@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -23,8 +25,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import spam.blocker.Events
 import spam.blocker.G
 import spam.blocker.R
@@ -122,25 +126,32 @@ fun SpamNumCard(
 
 
 @Composable
-fun SpamDB() {
+fun SpamDBDialog(
+    trigger: MutableState<Boolean>,
+    showPriority: Boolean = true,
+    initialTotal: Int? = null,
+    onPriorityChanged: ((Int) -> Unit)? = null,
+) {
     val C = G.palette
     val ctx = LocalContext.current
-
     val coroutine = rememberCoroutineScope()
-
     val spf = spf.SpamDB(ctx)
 
-    var isEnabled by remember { mutableStateOf(spf.isEnabled) }
     var expiryEnabled by remember { mutableStateOf(spf.isExpiryEnabled) }
     var ttl by remember { mutableIntStateOf(spf.ttl) }
     var priority by remember { mutableIntStateOf(spf.priority) }
+    var refreshTick by remember { mutableIntStateOf(0) }
+    var total by remember(initialTotal) { mutableIntStateOf(initialTotal ?: 0) }
 
-    val popupTrigger = rememberSaveable { mutableStateOf(false) }
-    var total by remember { mutableIntStateOf(SpamTable.count(ctx)) }
-
-    // Refresh UI on global events, such as workflow action AddToSpamDB and ClearSpamDB
     Events.spamDbUpdated.Listen {
-        total = SpamTable.count(ctx)
+        refreshTick++
+    }
+
+    LaunchedEffect(trigger.value, refreshTick) {
+        if (trigger.value) {
+            val appCtx = ctx.applicationContext
+            total = withContext(IO) { SpamTable.count(appCtx) }
+        }
     }
 
     // Clear All
@@ -149,10 +160,15 @@ fun SpamDB() {
         trigger = deleteConfirm,
         buttons = {
             StrokeButton(label = Str(R.string.clear), color = C.error) {
-                coroutine.launch { // avoid ANR, deleting 6m numbers can take > 5s
-                    deleteConfirm.value = false
-                    SpamTable.clearAll(ctx)
-                    total = SpamTable.count(ctx)
+                deleteConfirm.value = false
+                val appCtx = ctx.applicationContext
+                coroutine.launch(IO) { // avoid ANR, deleting 6m numbers can take > 5s
+                    SpamTable.clearAll(appCtx)
+                    val updatedTotal = SpamTable.count(appCtx)
+                    withContext(Dispatchers.Main) {
+                        total = updatedTotal
+                        Events.spamDbUpdated.fire()
+                    }
                 }
             }
         }
@@ -162,7 +178,7 @@ fun SpamDB() {
 
     // Configuration Dialog
     PopupDialog(
-        trigger = popupTrigger,
+        trigger = trigger,
         onDismiss = {
             spf.isExpiryEnabled = expiryEnabled
             spf.ttl = ttl
@@ -183,8 +199,8 @@ fun SpamDB() {
                 labelId = R.string.expiry,
                 helpTooltip = Str(R.string.help_spam_db_ttl),
             ) {
-                val trigger = remember { mutableStateOf(false) }
-                PopupDialog(trigger = trigger) {
+                val expiryTrigger = remember { mutableStateOf(false) }
+                PopupDialog(trigger = expiryTrigger) {
                     // Expiry: 90 days
                     NumberInputBox(
                         intValue = ttl,
@@ -201,7 +217,7 @@ fun SpamDB() {
                     // Button
                     GreyButton(
                         label = ctx.resources.getQuantityString(R.plurals.days, ttl, ttl),
-                    ) { trigger.value = true }
+                    ) { expiryTrigger.value = true }
                 }
 
                 // Expiry Enabled
@@ -210,22 +226,30 @@ fun SpamDB() {
                 })
             }
 
-            // Priority
-            PriorityBox(priority) { newValue, hasError ->
-                if (!hasError) {
-                    priority = newValue!!
-                    spf.priority = newValue
+            if (showPriority) {
+                // Priority
+                PriorityBox(priority) { newValue, hasError ->
+                    if (!hasError) {
+                        priority = newValue!!
+                        spf.priority = newValue
+                        onPriorityChanged?.invoke(newValue)
+                    }
                 }
             }
-
 
             // Search list
             var keyword by remember { mutableStateOf("") }
             val listState = remember { mutableStateListOf<SpamNumber>() }
 
-            fun refresh() {
-                listState.clear()
-                listState.addAll(SpamTable.search(ctx, keyword, MAX_LIST_SIZE))
+            suspend fun refresh() {
+                val appCtx = ctx.applicationContext
+                val results = withContext(IO) {
+                    SpamTable.search(appCtx, keyword, MAX_LIST_SIZE)
+                }
+                withContext(Dispatchers.Main) {
+                    listState.clear()
+                    listState.addAll(results)
+                }
             }
 
             val debouncer = remember { LockedDebouncer(waitMs = 400) }
@@ -257,13 +281,16 @@ fun SpamDB() {
                         left = SwipeInfo(
                             onSwipe = {
                                 val index = listState.indexOfFirst { it.id == num.id }
-
-                                // 1. delete from db
-                                SpamTable.deleteById(ctx, num.id)
-                                // 2. remove from UI
-                                listState.removeAt(index)
-                                // 3. update total count
-                                Events.spamDbUpdated.fire()
+                                if (index >= 0) {
+                                    listState.removeAt(index)
+                                }
+                                val appCtx = ctx.applicationContext
+                                coroutine.launch(IO) {
+                                    SpamTable.deleteById(appCtx, num.id)
+                                    withContext(Dispatchers.Main) {
+                                        Events.spamDbUpdated.fire()
+                                    }
+                                }
                             }
                         )
                     ) {
@@ -273,6 +300,37 @@ fun SpamDB() {
             }
         }
     }
+}
+
+@Composable
+fun SpamDB() {
+    val C = G.palette
+    val ctx = LocalContext.current
+    val spf = spf.SpamDB(ctx)
+
+    var isEnabled by remember { mutableStateOf(spf.isEnabled) }
+    var priority by remember { mutableIntStateOf(spf.priority) }
+
+    val popupTrigger = rememberSaveable { mutableStateOf(false) }
+    var refreshTick by remember { mutableIntStateOf(0) }
+    var total by remember { mutableIntStateOf(0) }
+
+    // Refresh UI on global events, such as workflow action AddToSpamDB and ClearSpamDB
+    Events.spamDbUpdated.Listen {
+        refreshTick++
+    }
+
+    LaunchedEffect(refreshTick) {
+        val appCtx = ctx.applicationContext
+        total = withContext(IO) { SpamTable.count(appCtx) }
+    }
+
+    SpamDBDialog(
+        trigger = popupTrigger,
+        showPriority = true,
+        initialTotal = total,
+        onPriorityChanged = { priority = it },
+    )
 
     LabeledRow(
         R.string.database,
@@ -310,11 +368,17 @@ fun SpamDBSummary() {
 
     val isEnabled by remember { mutableStateOf(spf.isEnabled) }
     if (isEnabled) {
-        var total by remember { mutableIntStateOf(SpamTable.count(ctx)) }
+        var refreshTick by remember { mutableIntStateOf(0) }
+        var total by remember { mutableIntStateOf(0) }
         val priority by remember { mutableIntStateOf(spf.priority) }
 
         Events.spamDbUpdated.Listen {
-            total = SpamTable.count(ctx)
+            refreshTick++
+        }
+
+        LaunchedEffect(refreshTick) {
+            val appCtx = ctx.applicationContext
+            total = withContext(IO) { SpamTable.count(appCtx) }
         }
 
         Button(

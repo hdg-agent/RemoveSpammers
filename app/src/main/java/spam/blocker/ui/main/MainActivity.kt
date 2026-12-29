@@ -36,6 +36,8 @@ import spam.blocker.ui.history.HistoryOptions.showHistoryBlocked
 import spam.blocker.ui.history.HistoryOptions.showHistoryPassed
 import spam.blocker.ui.history.HistoryScreen
 import spam.blocker.ui.setting.SettingScreen
+import spam.blocker.ui.setting.preset.FrenchArcepPresetCard
+import spam.blocker.ui.setting.preset.FrenchArcepPromptDialog
 import spam.blocker.ui.theme.AppTheme
 import spam.blocker.ui.widgets.BottomBar
 import spam.blocker.ui.widgets.BottomBarViewModel
@@ -150,7 +152,9 @@ class MainActivity : ComponentActivity() {
                     isSelected = mutableStateOf(lastTab == Def.SETTING_TAB_ROUTE),
                     badgeText = { null },
                 ) {
-                    SettingScreen()
+                    SettingScreen(
+                        presetSlot = { FrenchArcepPresetCard() },
+                    )
                 }
             )
         )
@@ -167,6 +171,9 @@ class MainActivity : ComponentActivity() {
 
                 // show warning if this app is running in work profile
                 checkWorkProfile()
+
+                // One-time opt-in prompt for French ARCEP telemarketing protection
+                FrenchArcepPromptDialog()
             }
         }
     }

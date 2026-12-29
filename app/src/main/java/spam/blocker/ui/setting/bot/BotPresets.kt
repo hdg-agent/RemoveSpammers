@@ -55,6 +55,8 @@ class BotPreset(
     // While `actions.requiredPermissions()` is the ideal way for checking permissions, this approach is easier to implement.
     val requiredPermissions: List<PermissionWrapper> = listOf(),
 
+    val requiresNetwork: Boolean = false,
+
     // Either of these must exist
     val setupDialog: ApiSetupDialog? = null,
     val doAdd: Lambda1<Context>? = null,
@@ -65,6 +67,7 @@ val BotPresets = listOf(
     // PhoneBlock offline numbers
     BotPreset(
         descId = R.string.bot_preset_phoneblock,
+        requiresNetwork = true,
         tooltip = {
             it.getString(R.string.help_bot_preset_phoneblock).format(
                 "<a href=\"https://phoneblock.net\">https://phoneblock.net</a>"
@@ -105,6 +108,7 @@ val BotPresets = listOf(
     // FTC Do Not Call
     BotPreset(
         descId = R.string.bot_preset_dnc,
+        requiresNetwork = true,
         tooltip = {
             it.getString(R.string.help_bot_preset_dnc)
                 .format(
@@ -299,6 +303,7 @@ val BotPresets = listOf(
     // Remote Setup
     BotPreset(
         descId = R.string.remote_setup,
+        requiresNetwork = true,
         tooltip = { it.getString(R.string.help_remote_setup) },
         doAdd = { ctx ->
             val newBot = Bot(

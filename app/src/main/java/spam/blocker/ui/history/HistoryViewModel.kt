@@ -111,7 +111,7 @@ open class HistoryViewModel(
             } else {
                 null
             }
-            table.listRecords(appCtx).filter { record ->
+            table.listRecords(appCtx, withFullLog = false).filter { record ->
                 matchesFilterAndVisibility(
                     ctx = appCtx,
                     record = record,
