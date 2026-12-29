@@ -126,11 +126,23 @@
       localStorage.setItem("rs_lang", currentLang);
     } catch (_) {}
 
-    const isPrivacy = document.body.getAttribute("data-page") === "privacy";
-    document.title = t(isPrivacy ? "meta.privacyTitle" : "meta.title");
+    const page = document.body.getAttribute("data-page");
+    const titleKey =
+      page === "privacy"
+        ? "meta.privacyTitle"
+        : page === "obtainium"
+          ? "meta.obtainiumTitle"
+          : "meta.title";
+    const descKey =
+      page === "privacy"
+        ? "meta.privacyDesc"
+        : page === "obtainium"
+          ? "meta.obtainiumDesc"
+          : "meta.desc";
+    document.title = t(titleKey);
     const descMeta = document.querySelector('meta[name="description"]');
     if (descMeta) {
-      descMeta.setAttribute("content", t(isPrivacy ? "meta.privacyDesc" : "meta.desc"));
+      descMeta.setAttribute("content", t(descKey));
     }
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -329,21 +341,22 @@
      ------------------------------------------------------------------------ */
 
   function initUtilities() {
-    const copyBtn = document.getElementById("copy-sha-btn");
-    const cmdText = document.getElementById("sha-cmd-text");
-    if (copyBtn && cmdText) {
-      copyBtn.addEventListener("click", () => {
-        const text = cmdText.textContent.trim();
+    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-copy-target");
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (!targetEl) return;
+        const text = targetEl.textContent.trim();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
-            copyBtn.textContent = t("install.copied");
+            btn.textContent = t("install.copied");
             setTimeout(() => {
-              copyBtn.textContent = t("install.copy");
+              btn.textContent = t("install.copy");
             }, 1800);
           });
         }
       });
-    }
+    });
 
     const menuBtn = document.getElementById("menu-toggle");
     const drawer = document.getElementById("mobile-drawer");
@@ -359,6 +372,35 @@
         });
       });
     }
+  }
+
+  function initObtainiumRedirect() {
+    const openBtn = document.getElementById("obtainium-open-btn");
+    const hintEl = document.getElementById("obtainium-hint");
+    if (!openBtn) return;
+
+    const deepLink = openBtn.getAttribute("href");
+    if (!deepLink || !deepLink.startsWith("obtainium://")) return;
+
+    const isAndroid = /Android/i.test(navigator.userAgent || "");
+    if (!isAndroid) return;
+
+    let navigatedAway = false;
+    const markNavigated = () => {
+      navigatedAway = true;
+    };
+    window.addEventListener("blur", markNavigated, { once: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) markNavigated();
+    });
+
+    window.location.href = deepLink;
+    setTimeout(() => {
+      if (!navigatedAway && hintEl) {
+        hintEl.setAttribute("data-i18n", "obtainium.hintBlocked");
+        hintEl.textContent = t("obtainium.hintBlocked");
+      }
+    }, 1800);
   }
 
   /* ------------------------------------------------------------------------
@@ -414,5 +456,6 @@
     applyTheme(detectInitialTheme());
     applyLang(detectInitialLang());
     enhanceReleaseLinks();
+    initObtainiumRedirect();
   });
 })();

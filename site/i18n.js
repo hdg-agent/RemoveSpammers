@@ -10,6 +10,9 @@ window.RS_I18N = {
     "meta.privacyTitle": "Politique de confidentialité — RemoveSpammers",
     "meta.privacyDesc":
       "Politique de confidentialité zéro-réseau de RemoveSpammers : aucune collecte de données, aucune permission Internet et détail des permissions locales Android.",
+    "meta.obtainiumTitle": "Ajouter RemoveSpammers dans Obtainium",
+    "meta.obtainiumDesc":
+      "Ajoutez RemoveSpammers à Obtainium en un clic pour recevoir automatiquement les mises à jour signées depuis GitHub Releases, sans traceurs.",
 
     "skip": "Aller au contenu principal",
     "nav.offline": "Hors-ligne",
@@ -197,6 +200,7 @@ window.RS_I18N = {
     "install.s1Desc":
       "Récupérez l'APK signé RemoveSpammers-vX.Y.Z-fdroid-release.apk et SHA256SUMS.txt sur GitHub Releases (Android 10 ou supérieur).",
     "install.s1Btn": "Ouvrir GitHub Releases",
+    "install.obtainiumBtn": "Ajouter dans Obtainium",
     "install.s2Title": "Vérifier l'intégrité SHA-256",
     "install.s2Desc":
       "Contrôlez localement que le fichier téléchargé correspond exactement au binaire compilé et signé par le pipeline.",
@@ -215,6 +219,7 @@ window.RS_I18N = {
     "footer.colLegal": "Documentation",
     "footer.linkRepo": "Dépôt GitHub",
     "footer.linkReleases": "Releases signées",
+    "footer.linkObtainium": "Suivre via Obtainium",
     "footer.linkIssues": "Signaler un bug",
     "footer.linkPrivacy": "Politique de confidentialité",
     "footer.linkArch": "Architecture",
@@ -222,6 +227,22 @@ window.RS_I18N = {
     "footer.attribution":
       "Fork open-source (Licence MIT) basé sur aj3423/SpamBlocker, créé par aj3423.",
     "footer.offline": "Site statique sans cookies ni traceurs.",
+
+    /* Obtainium page */
+    "obtainium.eyebrow": "MISES À JOUR AUTOMATIQUES · ZÉRO TRACEUR",
+    "obtainium.title": "Ajouter dans Obtainium",
+    "obtainium.lead":
+      "Suivez automatiquement les releases signées de RemoveSpammers (com.hdg.removespammers) directement depuis GitHub Releases, sans store tiers ni script de suivi.",
+    "obtainium.openBtn": "Ouvrir dans Obtainium",
+    "obtainium.downloadObtainium": "Télécharger Obtainium",
+    "obtainium.hintDefault":
+      "Sur Android avec Obtainium installé, la redirection s'ouvre automatiquement. Si votre navigateur la bloque ou que vous êtes sur ordinateur, utilisez le bouton ci-dessous ou copiez la configuration.",
+    "obtainium.hintBlocked":
+      "Obtainium ne s'est pas ouvert automatiquement. Appuyez sur « Ouvrir dans Obtainium » sur votre téléphone Android, ou installez Obtainium ci-dessous.",
+    "obtainium.repoLabel": "URL du dépôt (à coller dans Obtainium → Ajouter une app)",
+    "obtainium.jsonLabel": "Configuration JSON Obtainium (Import / Export)",
+    "obtainium.fallbackApk": "Télécharger l'APK directement",
+    "obtainium.backHome": "Retour à l'accueil",
 
     /* Privacy page */
     "privacy.eyebrow": "CONFIDENTIALITÉ & PERMISSIONS",
@@ -273,6 +294,9 @@ window.RS_I18N = {
     "meta.privacyTitle": "Privacy Policy — RemoveSpammers",
     "meta.privacyDesc":
       "Zero-network privacy policy for RemoveSpammers: no data collection, zero Internet permissions, and a full breakdown of optional local Android permissions.",
+    "meta.obtainiumTitle": "Add RemoveSpammers to Obtainium",
+    "meta.obtainiumDesc":
+      "Add RemoveSpammers to Obtainium in one tap to get signed updates directly from GitHub Releases, with zero trackers.",
 
     "skip": "Skip to main content",
     "nav.offline": "Offline",
@@ -460,6 +484,7 @@ window.RS_I18N = {
     "install.s1Desc":
       "Grab RemoveSpammers-vX.Y.Z-fdroid-release.apk and SHA256SUMS.txt from GitHub Releases (Android 10+).",
     "install.s1Btn": "Open GitHub Releases",
+    "install.obtainiumBtn": "Add to Obtainium",
     "install.s2Title": "Verify SHA-256 checksum",
     "install.s2Desc":
       "Confirm locally that your APK matches the exact signed artifact produced by the release pipeline.",
@@ -478,6 +503,7 @@ window.RS_I18N = {
     "footer.colLegal": "Documentation",
     "footer.linkRepo": "GitHub Repository",
     "footer.linkReleases": "Signed Releases",
+    "footer.linkObtainium": "Track via Obtainium",
     "footer.linkIssues": "Report an Issue",
     "footer.linkPrivacy": "Privacy Policy",
     "footer.linkArch": "Architecture",
@@ -485,6 +511,22 @@ window.RS_I18N = {
     "footer.attribution":
       "Open-source fork (MIT License) built on aj3423/SpamBlocker, created by aj3423.",
     "footer.offline": "Static website with zero cookies and zero trackers.",
+
+    /* Obtainium page */
+    "obtainium.eyebrow": "AUTOMATIC UPDATES · ZERO TRACKERS",
+    "obtainium.title": "Add to Obtainium",
+    "obtainium.lead":
+      "Automatically track signed RemoveSpammers releases (com.hdg.removespammers) directly from GitHub Releases, with no third-party app store or tracking scripts.",
+    "obtainium.openBtn": "Open in Obtainium",
+    "obtainium.downloadObtainium": "Download Obtainium",
+    "obtainium.hintDefault":
+      "On Android with Obtainium installed, the app link opens automatically. If your browser blocks it or you are on desktop, tap the button below or copy the configuration.",
+    "obtainium.hintBlocked":
+      "Obtainium did not open automatically. Tap \"Open in Obtainium\" on your Android device, or install Obtainium below.",
+    "obtainium.repoLabel": "Repository URL (paste in Obtainium → Add App)",
+    "obtainium.jsonLabel": "Obtainium JSON Config (Import / Export)",
+    "obtainium.fallbackApk": "Download APK directly",
+    "obtainium.backHome": "Back to Home",
 
     /* Privacy page */
     "privacy.eyebrow": "PRIVACY & PERMISSIONS",

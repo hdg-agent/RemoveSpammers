@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ajouter RemoveSpammers dans Obtainium</title>
+  <meta
+    name="description"
+    content="Ajoutez RemoveSpammers à Obtainium en un clic pour recevoir automatiquement les mises à jour signées depuis GitHub Releases, sans traceurs."
+  />
+  <meta name="theme-color" content="#0b1526" />
+  <link rel="canonical" href="https://hdg-agent.github.io/RemoveSpammers/obtainium.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-512.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="obtainium">
+  <a class="skip-link" href="#main-content" data-i18n="skip">Aller au contenu principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" id="brand-home">
+        <span class="brand-mark">
+          <img src="assets/icon.svg" alt="" width="32" height="32" />
+        </span>
+        <span>RemoveSpammers</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="index.html" data-i18n="nav.home">Accueil</a>
+        <a href="index.html#offline" data-i18n="nav.offline">Hors-ligne</a>
+        <a href="index.html#arcep" data-i18n="nav.arcep">ARCEP France</a>
+        <a href="index.html#install" data-i18n="nav.install">Installer</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Confidentialité</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="segmented" role="group" aria-label="Language">
+          <button type="button" id="lang-fr" data-lang-btn="fr" aria-pressed="true">FR</button>
+          <button type="button" id="lang-en" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          data-i18n-aria="nav.themeToggle"
+          aria-label="Changer de thème clair ou sombre"
+        >
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+
+        <a
+          class="nav-github"
+          href="https://github.com/hdg-agent/RemoveSpammers"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.56 2.56 0 0 0 3.5 1 2.57 2.57 0 0 1 .76-1.6c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.23-3.22 4.3 4.3 0 0 1 .12-3.17s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.17 4.64 4.64 0 0 1 1.23 3.22c0 4.61-2.81 5.63-5.48 5.92a2.87 2.87 0 0 1 .82 2.23v3.3c0 .32.21.7.82.58A12 12 0 0 0 12 .5Z" />
+          </svg>
+          <span data-i18n="nav.github">GitHub</span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          data-i18n-aria="nav.menuToggle"
+          aria-label="Ouvrir le menu de navigation"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <nav aria-label="Navigation mobile">
+        <a href="index.html" data-i18n="nav.home">Accueil</a>
+        <a href="index.html#offline" data-i18n="nav.offline">Hors-ligne</a>
+        <a href="index.html#arcep" data-i18n="nav.arcep">ARCEP France</a>
+        <a href="index.html#install" data-i18n="nav.install">Installer</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Confidentialité</a>
+        <a href="https://github.com/hdg-agent/RemoveSpammers" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="obtainium-section">
+      <div class="container">
+        <article class="obtainium-card">
+          <div>
+            <span class="eyebrow" data-i18n="obtainium.eyebrow">MISES À JOUR AUTOMATIQUES · ZÉRO TRACEUR</span>
+            <div class="obtainium-head">
+              <span class="obtainium-head-icon">
+                <img src="assets/icon.svg" alt="" width="48" height="48" />
+              </span>
+              <h1 data-i18n="obtainium.title">Ajouter dans Obtainium</h1>
+            </div>
+          </div>
+
+          <p data-i18n="obtainium.lead">
+            Suivez automatiquement les releases signées de RemoveSpammers (com.hdg.removespammers) directement depuis GitHub Releases, sans store tiers ni script de suivi.
+          </p>
+
+          <div class="obtainium-hint" id="obtainium-hint" data-i18n="obtainium.hintDefault">
+            Sur Android avec Obtainium installé, la redirection s'ouvre automatiquement. Si votre navigateur la bloque ou que vous êtes sur ordinateur, utilisez le bouton ci-dessous ou copiez la configuration.
+          </div>
+
+          <div class="obtainium-actions">
+            <a
+              class="btn btn-primary"
+              id="obtainium-open-btn"
+              href="obtainium://app/%7B%22id%22%3A%22com.hdg.removespammers%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhdg-agent%2FRemoveSpammers%22%2C%22author%22%3A%22hdg-agent%22%2C%22name%22%3A%22RemoveSpammers%22%7D"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span data-i18n="obtainium.openBtn">Ouvrir dans Obtainium</span>
+            </a>
+
+            <a
+              class="btn btn-secondary"
+              id="obtainium-get-btn"
+              href="https://github.com/ImranR98/Obtainium/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="obtainium.downloadObtainium"
+            >
+              Télécharger Obtainium
+            </a>
+          </div>
+
+          <div class="obtainium-config-block">
+            <span class="obtainium-config-label" data-i18n="obtainium.repoLabel">URL du dépôt (à coller dans Obtainium → Ajouter une app)</span>
+            <div class="cmd-box">
+              <code id="obtainium-repo-url">https://github.com/hdg-agent/RemoveSpammers</code>
+              <button type="button" class="cmd-copy-btn" id="copy-obtainium-repo-btn" data-copy-target="obtainium-repo-url" data-i18n="install.copy">Copier</button>
+            </div>
+          </div>
+
+          <div class="obtainium-config-block">
+            <span class="obtainium-config-label" data-i18n="obtainium.jsonLabel">Configuration JSON Obtainium (Import / Export)</span>
+            <div class="cmd-box">
+              <code id="obtainium-json-config">{"id":"com.hdg.removespammers","url":"https://github.com/hdg-agent/RemoveSpammers","author":"hdg-agent","name":"RemoveSpammers"}</code>
+              <button type="button" class="cmd-copy-btn" id="copy-obtainium-json-btn" data-copy-target="obtainium-json-config" data-i18n="install.copy">Copier</button>
+            </div>
+          </div>
+
+          <div class="obtainium-links">
+            <a href="https://github.com/hdg-agent/RemoveSpammers/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="obtainium.fallbackApk">Télécharger l'APK directement</a>
+            <a href="index.html" data-i18n="obtainium.backHome">Retour à l'accueil</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="margin-top: 0; padding-top: 0; border-top: 0">
+        <span>
+          <span data-i18n="footer.attribution">Fork open-source (Licence MIT) basé sur aj3423/SpamBlocker, créé par aj3423.</span>
+          · <a href="https://github.com/aj3423/SpamBlocker" target="_blank" rel="noopener noreferrer">aj3423/SpamBlocker</a>
+        </span>
+        <span data-i18n="footer.offline">Site statique sans cookies ni traceurs.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
