@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Offline-Zero%20Network%20Permissions-10B981" alt="Zero Network Permissions" />
     <img src="https://img.shields.io/badge/Target%20API-36%20(Android%2016)-0284C7?logo=android&logoColor=white" alt="Target API 36" />
     <img src="https://img.shields.io/badge/Min%20SDK-29%20(Android%2010%2B)-3DDC84" alt="Android 10+" />
-    <img src="https://img.shields.io/badge/Version-0.1.0-00B4D8" alt="Version 0.1.0" />
+    <img src="https://img.shields.io/badge/Version-0.2.0-00B4D8" alt="Version 0.2.0" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
     <a href="https://github.com/aj3423/SpamBlocker"><img src="https://img.shields.io/badge/Fork%20of-aj3423%2FSpamBlocker%20(v5.21)-informational" alt="Upstream SpamBlocker" /></a>
   </p>

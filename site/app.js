@@ -11,7 +11,7 @@
   "use strict";
 
   const REPO_API_RELEASE = "https://api.github.com/repos/hdg-agent/RemoveSpammers/releases/latest";
-  const FALLBACK_VERSION = "v0.1.0";
+  const FALLBACK_VERSION = "v0.2.0";
   const FALLBACK_RELEASE_URL = "https://github.com/hdg-agent/RemoveSpammers/releases/latest";
 
   /* Exact mirror of FrenchArcepPreset.kt */
