@@ -625,10 +625,12 @@ fun NotificationSummary(
 }
 
 @Composable
-fun Notification() {
+fun NotificationConfigDialog(
+    trigger: MutableState<Boolean>,
+    onChanged: () -> Unit = {},
+) {
     val ctx = LocalContext.current
     val C = G.palette
-
     val spf = spf.Notification(ctx)
 
     // Call
@@ -639,11 +641,8 @@ fun Notification() {
     var validSmsChannelId by remember { mutableStateOf(spf.validSmsChannelId) }
     var activeSmsChatChannelId by remember { mutableStateOf(spf.smsChatChannelId) }
 
-    // Call config popup
-    val configTrigger = rememberSaveable { mutableStateOf(false) }
-
     PopupDialog(
-        trigger = configTrigger,
+        trigger = trigger,
         content = {
             Column {
                 if (G.callEnabled.value) {
@@ -660,6 +659,7 @@ fun Notification() {
                             ) { _, newCh ->
                                 spf.spamCallChannelId = newCh.channelId
                                 spamCallChannelId = newCh.channelId
+                                onChanged()
                             }
                         }
                     }
@@ -680,6 +680,7 @@ fun Notification() {
                                 ) { _, ch ->
                                     spf.validSmsChannelId = ch.channelId
                                     validSmsChannelId = ch.channelId
+                                    onChanged()
                                 }
                             }
                             // 2. Blocked SMS
@@ -691,6 +692,7 @@ fun Notification() {
                                 ) { _, ch ->
                                     spf.spamSmsChannelId = ch.channelId
                                     spamSmsChannelId = ch.channelId
+                                    onChanged()
                                 }
                             }
                             // 3. Active SMS Chat
@@ -702,6 +704,7 @@ fun Notification() {
                                 ) { _, ch ->
                                     spf.smsChatChannelId = ch.channelId
                                     activeSmsChatChannelId = ch.channelId
+                                    onChanged()
                                 }
                             }
                         }
@@ -710,13 +713,20 @@ fun Notification() {
             }
         }
     )
+}
+
+@Composable
+fun Notification() {
+    val configTrigger = rememberSaveable { mutableStateOf(false) }
+
+    NotificationConfigDialog(trigger = configTrigger)
 
     LabeledRow(
         R.string.notification,
         helpTooltip = Str(R.string.help_notification),
         content = {
             NotificationSummary(
-                onCallClick = { configTrigger.value = true},
+                onCallClick = { configTrigger.value = true },
                 onSmsClick = { configTrigger.value = true }
             )
         }

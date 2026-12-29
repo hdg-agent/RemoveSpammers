@@ -3,7 +3,7 @@
     <string name="tab_home">Accueil</string>
     <string name="tab_calls">Appels</string>
     <string name="tab_sms">SMS</string>
-    <string name="tab_rules">Règles</string>
+    <string name="tab_rules">Réglages</string>
 
     <!-- Dashboard -->
     <string name="protection_active">Protection active</string>
@@ -26,7 +26,7 @@
     <string name="no_blocked_yet">Aucun blocage récent</string>
     <string name="see_all">Tout voir</string>
     <string name="quick_block_title">Blocage rapide</string>
-    <string name="quick_block_hint">Numéro ou motif regex</string>
+    <string name="quick_block_hint">Numéro de téléphone</string>
     <string name="quick_block_added">Règle ajoutée</string>
 
     <!-- History -->
@@ -46,6 +46,40 @@
     <string name="cat_automation">Auto</string>
     <string name="cat_app">Appli</string>
     <string name="rcs_unavailable_note">RCS non pris en charge par Android</string>
+
+    <!-- Settings Simple / Expert Mode -->
+    <string name="settings_mode_simple">Simple</string>
+    <string name="settings_mode_expert">Expert</string>
+    <string name="settings_section_essentials">Filtres essentiels</string>
+    <string name="settings_section_calls_alerts">Appels et alertes</string>
+    <string name="settings_section_app_data">Appli et sauvegarde</string>
+    <string name="settings_contacts_title">Autoriser les contacts</string>
+    <string name="settings_contacts_desc">Laisser sonner vos contacts enregistrés</string>
+    <string name="settings_block_unknown_title">Bloquer les inconnus</string>
+    <string name="settings_block_unknown_desc">Bloquer tout numéro hors contacts</string>
+    <string name="settings_repeated_title">Appels répétés</string>
+    <string name="settings_repeated_desc">Autoriser un rappel rapide du même numéro</string>
+    <string name="settings_dialed_title">Numéros appelés</string>
+    <string name="settings_dialed_desc">Autoriser les numéros appelés récemment</string>
+    <string name="settings_offtime_title">Plage de pause</string>
+    <string name="settings_offtime_desc">Suspendre le filtrage à certaines heures</string>
+    <string name="settings_spamdb_title">Liste bloquée</string>
+    <string name="settings_spamdb_desc">Bloquer les numéros spam enregistrés</string>
+    <string name="settings_spamdb_count">%s enregistrés</string>
+    <string name="settings_custom_rules_title">Règles perso</string>
+    <string name="settings_custom_rules_summary">%1$d numéros · %2$d messages</string>
+    <string name="settings_manage">Gérer</string>
+    <string name="settings_block_type_title">Action de blocage</string>
+    <string name="settings_block_type_desc">Rejeter, mettre en silence ou raccrocher</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_desc">Alertes pour appels et SMS bloqués</string>
+    <string name="settings_appearance_desc">Couleurs, mode sombre et Material You</string>
+    <string name="settings_language_desc">Langue d\'affichage</string>
+    <string name="settings_backup_desc">Exporter ou restaurer hors ligne</string>
+    <string name="settings_about_desc">Version, code source et crédits</string>
+    <string name="settings_expert_card_title">Mode expert</string>
+    <string name="settings_expert_card_desc">Règles regex, priorités, STIR, IA locale et automatisations</string>
+    <string name="settings_configure">Régler</string>
 
     <!-- Theme -->
     <string name="theme_mode">Mode</string>

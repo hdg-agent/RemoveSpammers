@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -122,23 +123,21 @@ fun SpamNumCard(
 
 
 @Composable
-fun SpamDB() {
+fun SpamDBDialog(
+    trigger: MutableState<Boolean>,
+    showPriority: Boolean = true,
+    onPriorityChanged: ((Int) -> Unit)? = null,
+) {
     val C = G.palette
     val ctx = LocalContext.current
-
     val coroutine = rememberCoroutineScope()
-
     val spf = spf.SpamDB(ctx)
 
-    var isEnabled by remember { mutableStateOf(spf.isEnabled) }
     var expiryEnabled by remember { mutableStateOf(spf.isExpiryEnabled) }
     var ttl by remember { mutableIntStateOf(spf.ttl) }
     var priority by remember { mutableIntStateOf(spf.priority) }
-
-    val popupTrigger = rememberSaveable { mutableStateOf(false) }
     var total by remember { mutableIntStateOf(SpamTable.count(ctx)) }
 
-    // Refresh UI on global events, such as workflow action AddToSpamDB and ClearSpamDB
     Events.spamDbUpdated.Listen {
         total = SpamTable.count(ctx)
     }
@@ -153,6 +152,7 @@ fun SpamDB() {
                     deleteConfirm.value = false
                     SpamTable.clearAll(ctx)
                     total = SpamTable.count(ctx)
+                    Events.spamDbUpdated.fire()
                 }
             }
         }
@@ -162,7 +162,7 @@ fun SpamDB() {
 
     // Configuration Dialog
     PopupDialog(
-        trigger = popupTrigger,
+        trigger = trigger,
         onDismiss = {
             spf.isExpiryEnabled = expiryEnabled
             spf.ttl = ttl
@@ -183,8 +183,8 @@ fun SpamDB() {
                 labelId = R.string.expiry,
                 helpTooltip = Str(R.string.help_spam_db_ttl),
             ) {
-                val trigger = remember { mutableStateOf(false) }
-                PopupDialog(trigger = trigger) {
+                val expiryTrigger = remember { mutableStateOf(false) }
+                PopupDialog(trigger = expiryTrigger) {
                     // Expiry: 90 days
                     NumberInputBox(
                         intValue = ttl,
@@ -201,7 +201,7 @@ fun SpamDB() {
                     // Button
                     GreyButton(
                         label = ctx.resources.getQuantityString(R.plurals.days, ttl, ttl),
-                    ) { trigger.value = true }
+                    ) { expiryTrigger.value = true }
                 }
 
                 // Expiry Enabled
@@ -210,14 +210,16 @@ fun SpamDB() {
                 })
             }
 
-            // Priority
-            PriorityBox(priority) { newValue, hasError ->
-                if (!hasError) {
-                    priority = newValue!!
-                    spf.priority = newValue
+            if (showPriority) {
+                // Priority
+                PriorityBox(priority) { newValue, hasError ->
+                    if (!hasError) {
+                        priority = newValue!!
+                        spf.priority = newValue
+                        onPriorityChanged?.invoke(newValue)
+                    }
                 }
             }
-
 
             // Search list
             var keyword by remember { mutableStateOf("") }
@@ -273,6 +275,30 @@ fun SpamDB() {
             }
         }
     }
+}
+
+@Composable
+fun SpamDB() {
+    val C = G.palette
+    val ctx = LocalContext.current
+    val spf = spf.SpamDB(ctx)
+
+    var isEnabled by remember { mutableStateOf(spf.isEnabled) }
+    var priority by remember { mutableIntStateOf(spf.priority) }
+
+    val popupTrigger = rememberSaveable { mutableStateOf(false) }
+    var total by remember { mutableIntStateOf(SpamTable.count(ctx)) }
+
+    // Refresh UI on global events, such as workflow action AddToSpamDB and ClearSpamDB
+    Events.spamDbUpdated.Listen {
+        total = SpamTable.count(ctx)
+    }
+
+    SpamDBDialog(
+        trigger = popupTrigger,
+        showPriority = true,
+        onPriorityChanged = { priority = it },
+    )
 
     LabeledRow(
         R.string.database,

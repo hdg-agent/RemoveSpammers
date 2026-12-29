@@ -4,7 +4,7 @@
     <string name="tab_home">Home</string>
     <string name="tab_calls">Calls</string>
     <string name="tab_sms">SMS</string>
-    <string name="tab_rules">Rules</string>
+    <string name="tab_rules">Settings</string>
 
     <!-- Dashboard -->
     <string name="protection_active">Protection Active</string>
@@ -27,7 +27,7 @@
     <string name="no_blocked_yet">No blocked calls or SMS yet</string>
     <string name="see_all">See all</string>
     <string name="quick_block_title">Quick Block Number</string>
-    <string name="quick_block_hint">Phone number or regex</string>
+    <string name="quick_block_hint">Phone number</string>
     <string name="quick_block_added">Block rule added</string>
 
     <!-- History -->
@@ -47,6 +47,40 @@
     <string name="cat_automation">Auto</string>
     <string name="cat_app">App</string>
     <string name="rcs_unavailable_note">RCS screening is not supported by Android APIs</string>
+
+    <!-- Settings Simple / Expert Mode -->
+    <string name="settings_mode_simple">Simple</string>
+    <string name="settings_mode_expert">Expert</string>
+    <string name="settings_section_essentials">Essential Filters</string>
+    <string name="settings_section_calls_alerts">Calls &amp; Alerts</string>
+    <string name="settings_section_app_data">App &amp; Backup</string>
+    <string name="settings_contacts_title">Allow contacts</string>
+    <string name="settings_contacts_desc">Always let saved contacts ring</string>
+    <string name="settings_block_unknown_title">Block unknown callers</string>
+    <string name="settings_block_unknown_desc">Block numbers not in your contacts</string>
+    <string name="settings_repeated_title">Repeated calls</string>
+    <string name="settings_repeated_desc">Allow if someone calls back quickly</string>
+    <string name="settings_dialed_title">Numbers you called</string>
+    <string name="settings_dialed_desc">Allow numbers you recently called</string>
+    <string name="settings_offtime_title">Quiet schedule</string>
+    <string name="settings_offtime_desc">Pause blocking during chosen hours</string>
+    <string name="settings_spamdb_title">Blocked list</string>
+    <string name="settings_spamdb_desc">Block saved spam numbers</string>
+    <string name="settings_spamdb_count">%s saved</string>
+    <string name="settings_custom_rules_title">Custom rules</string>
+    <string name="settings_custom_rules_summary">%1$d number · %2$d message</string>
+    <string name="settings_manage">Manage</string>
+    <string name="settings_block_type_title">How to block calls</string>
+    <string name="settings_block_type_desc">Reject, silence, or answer &amp; hang up</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_desc">Alerts for blocked calls and SMS</string>
+    <string name="settings_appearance_desc">Colors, dark mode &amp; Material You</string>
+    <string name="settings_language_desc">App display language</string>
+    <string name="settings_backup_desc">Save or restore settings offline</string>
+    <string name="settings_about_desc">Version, source &amp; credits</string>
+    <string name="settings_expert_card_title">Expert mode</string>
+    <string name="settings_expert_card_desc">Regex rules, priorities, STIR, local AI &amp; offline workflows</string>
+    <string name="settings_configure">Configure</string>
 
     <!-- Theme -->
     <string name="theme_mode">Theme Mode</string>
