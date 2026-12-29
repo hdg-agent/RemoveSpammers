@@ -3,6 +3,7 @@
   <h1>RemoveSpammers</h1>
   <p><strong>100% Offline, Privacy-First Android Call &amp; SMS Blocker — modernized with Material 3, a Protection Dashboard, Jetpack Glance widgets, and API 36+ Play Store support.</strong></p>
   <p>
+    <a href="https://hdg-agent.github.io/RemoveSpammers/"><img src="https://img.shields.io/badge/Website-GitHub%20Pages-007D72" alt="Website" /></a>
     <a href="https://github.com/hdg-agent/RemoveSpammers/actions/workflows/ci.yml"><img src="https://github.com/hdg-agent/RemoveSpammers/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <img src="https://img.shields.io/badge/Offline-Zero%20Network%20Permissions-10B981" alt="Zero Network Permissions" />
     <img src="https://img.shields.io/badge/Target%20API-36%20(Android%2016)-0284C7?logo=android&logoColor=white" alt="Target API 36" />
@@ -66,9 +67,10 @@ RemoveSpammers screens calls and SMS notifications locally without replacing you
 
 | Document | Purpose |
 |---|---|
+| **[Website (GitHub Pages)](https://hdg-agent.github.io/RemoveSpammers/)** | Bilingual (FR/EN) project website with interactive Material 3 preview, live French ARCEP tester, and hosted [Privacy Policy](https://hdg-agent.github.io/RemoveSpammers/privacy.html) (`site/`, deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml)) |
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | Module layout, pure-Kotlin domain core, zero-network guardrails, `Palette` sync, Glance widgets, and threading model |
 | **[Docs/RELEASE_AND_PLAY_STORE.md](Docs/RELEASE_AND_PLAY_STORE.md)** | `0.X.Y` / `YYYYMMDD` versioning, signing keystore & GitHub Secrets setup, `.aab` / `.apk` verification, and Play Console checklist |
-| **[Docs/PRIVACY POLICY.md](Docs/PRIVACY%20POLICY.md)** | Zero-network privacy policy and Android permission breakdown |
+| **[Docs/PRIVACY POLICY.md](Docs/PRIVACY%20POLICY.md)** | Zero-network privacy policy and Android permission breakdown (hosted at [`privacy.html`](https://hdg-agent.github.io/RemoveSpammers/privacy.html)) |
 | **[UPSTREAM.md](UPSTREAM.md)** | Upstream sync policy and cherry-pick workflow from `aj3423/SpamBlocker` |
 | **[NOTICE.md](NOTICE.md)** | Attribution and third-party open-source dependency notices |
 | **[AGENTS.md](AGENTS.md)** | Contributor and AI coding agent standards |
