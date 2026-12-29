@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Politique de confidentialité — RemoveSpammers</title>
+  <meta
+    name="description"
+    content="Politique de confidentialité zéro-réseau de RemoveSpammers : aucune collecte de données, aucune permission Internet et détail des permissions locales Android."
+  />
+  <meta name="theme-color" content="#0b1526" />
+  <link rel="canonical" href="https://hdg-agent.github.io/RemoveSpammers/privacy.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-512.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="privacy">
+  <a class="skip-link" href="#main-content" data-i18n="skip">Aller au contenu principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" id="brand-home">
+        <span class="brand-mark">
+          <img src="assets/icon.svg" alt="" width="32" height="32" />
+        </span>
+        <span>RemoveSpammers</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="index.html" data-i18n="nav.home">Accueil</a>
+        <a href="index.html#offline" data-i18n="nav.offline">Hors-ligne</a>
+        <a href="index.html#arcep" data-i18n="nav.arcep">ARCEP France</a>
+        <a href="index.html#install" data-i18n="nav.install">Installer</a>
+        <a href="privacy.html" aria-current="page" data-i18n="nav.privacy">Confidentialité</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="segmented" role="group" aria-label="Language">
+          <button type="button" id="lang-fr" data-lang-btn="fr" aria-pressed="true">FR</button>
+          <button type="button" id="lang-en" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          data-i18n-aria="nav.themeToggle"
+          aria-label="Changer de thème clair ou sombre"
+        >
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+
+        <a
+          class="nav-github"
+          href="https://github.com/hdg-agent/RemoveSpammers"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.56 2.56 0 0 0 3.5 1 2.57 2.57 0 0 1 .76-1.6c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.23-3.22 4.3 4.3 0 0 1 .12-3.17s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.17 4.64 4.64 0 0 1 1.23 3.22c0 4.61-2.81 5.63-5.48 5.92a2.87 2.87 0 0 1 .82 2.23v3.3c0 .32.21.7.82.58A12 12 0 0 0 12 .5Z" />
+          </svg>
+          <span data-i18n="nav.github">GitHub</span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          data-i18n-aria="nav.menuToggle"
+          aria-label="Ouvrir le menu de navigation"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <nav aria-label="Navigation mobile">
+        <a href="index.html" data-i18n="nav.home">Accueil</a>
+        <a href="index.html#offline" data-i18n="nav.offline">Hors-ligne</a>
+        <a href="index.html#arcep" data-i18n="nav.arcep">ARCEP France</a>
+        <a href="index.html#install" data-i18n="nav.install">Installer</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Confidentialité</a>
+        <a href="https://github.com/hdg-agent/RemoveSpammers" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="doc-hero">
+      <div class="container">
+        <span class="eyebrow" data-i18n="privacy.eyebrow">CONFIDENTIALITÉ &amp; PERMISSIONS</span>
+        <h1 data-i18n="privacy.title">Politique de confidentialité</h1>
+        <p data-i18n="privacy.lead">
+          RemoveSpammers fonctionne exclusivement sur votre appareil. Aucune donnée personnelle n'est collectée, transmise, vendue ou partagée — l'application ne possède aucune permission réseau.
+        </p>
+      </div>
+    </section>
+
+    <section class="doc-content">
+      <div class="container">
+        <div class="doc-prose">
+          <article class="doc-block">
+            <h2 data-i18n="privacy.s1Title">1. Présentation et provenance</h2>
+            <p data-i18n="privacy.s1p1">
+              Cette politique de confidentialité s'applique à l'application Android RemoveSpammers (packages com.hdg.removespammers et com.hdg.removespammers.play), publiée sous licence MIT sur GitHub (hdg-agent/RemoveSpammers).
+            </p>
+            <p data-i18n="privacy.s1p2">
+              RemoveSpammers est un fork dérivé de SpamBlocker (aj3423/SpamBlocker), conçu pour opérer entièrement hors-ligne en local sur votre appareil.
+            </p>
+          </article>
+
+          <article class="doc-block">
+            <h2 data-i18n="privacy.s2Title">2. Conformité RGPD, HIPAA et CCPA</h2>
+            <p data-i18n="privacy.s2p1">
+              RemoveSpammers ne collecte aucune donnée personnelle, n'intègre aucun SDK publicitaire, aucun outil d'analyse et aucune bibliothèque de télémétrie.
+            </p>
+            <p data-i18n="privacy.s2p2">
+              Votre historique de filtrage, vos règles, vos listes locales, votre modèle Naive Bayes SMS et vos préférences restent strictement dans le stockage privé de l'application sur votre téléphone. Ils sont supprimés dès que vous effacez les données de l'application ou la désinstallez (sauf fichier de sauvegarde exporté manuellement à l'emplacement de votre choix).
+            </p>
+          </article>
+
+          <article class="doc-block">
+            <h2 data-i18n="privacy.s3Title">3. Garantie technique 100 % hors-ligne</h2>
+            <p data-i18n="privacy.s3p1">
+              Toutes les permissions réseau et Wi-Fi (INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_NETWORK_STATE, CHANGE_WIFI_STATE, NEARBY_WIFI_DEVICES) sont explicitement retirées du manifeste fusionné via tools:node="remove".
+            </p>
+            <p data-i18n="privacy.s3p2">
+              Chaque build CI et chaque release exécute le script verify_release_artifacts.sh afin de vérifier que l'APK et le bundle Google Play (.aab) finaux contiennent exactement zéro permission réseau. L'application ne peut donc initier aucune connexion sortante ni transmettre un numéro de téléphone hors de votre appareil.
+            </p>
+          </article>
+
+          <article class="doc-block">
+            <h2 data-i18n="privacy.s4Title">4. Permissions locales Android (toutes optionnelles)</h2>
+            <p data-i18n="privacy.s4p1">
+              RemoveSpammers ne demande que les permissions locales strictement nécessaires aux fonctionnalités de filtrage que vous choisissez d'activer :
+            </p>
+
+            <div class="perm-table-wrap">
+              <table class="perm-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="privacy.colPerm">Permission Android</th>
+                    <th data-i18n="privacy.colPurpose">Usage local uniquement</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="perm-name">ANSWER_PHONE_CALLS</td><td data-i18n="perm.ANSWER_PHONE_CALLS">Rejeter ou décrocher-raccrocher localement les appels bloqués.</td></tr>
+                  <tr><td class="perm-name">POST_NOTIFICATIONS</td><td data-i18n="perm.POST_NOTIFICATIONS">Afficher les notifications locales d'appels et SMS filtrés.</td></tr>
+                  <tr><td class="perm-name">READ_CONTACTS</td><td data-i18n="perm.READ_CONTACTS">Autoriser les appels et SMS provenant de vos contacts enregistrés.</td></tr>
+                  <tr><td class="perm-name">PACKAGE_USAGE_STATS</td><td data-i18n="perm.PACKAGE_USAGE_STATS">Détecter les applications récemment utilisées pour la règle « Applications récentes ».</td></tr>
+                  <tr><td class="perm-name">RECEIVE_SMS / RECEIVE_MMS</td><td data-i18n="perm.RECEIVE_SMS_MMS">Recevoir et filtrer localement les SMS et MMS entrants.</td></tr>
+                  <tr><td class="perm-name">SEND_SMS</td><td data-i18n="perm.SEND_SMS">Envoyer une réponse SMS locale automatique uniquement si configurée dans une règle utilisateur.</td></tr>
+                  <tr><td class="perm-name">READ_CALL_LOG / READ_SMS</td><td data-i18n="perm.READ_CALL_LOG_SMS">Évaluer les appels répétés / numéros appelés et entraîner le filtre SMS local Naive Bayes.</td></tr>
+                  <tr><td class="perm-name">READ_PHONE_NUMBERS</td><td data-i18n="perm.READ_PHONE_NUMBERS">Afficher l'emplacement SIM sur les appareils double-SIM.</td></tr>
+                  <tr><td class="perm-name">READ_CALENDAR</td><td data-i18n="perm.READ_CALENDAR">Adapter le filtrage pendant des événements d'agenda locaux si configuré.</td></tr>
+                  <tr><td class="perm-name">READ_PHONE_STATE</td><td data-i18n="perm.READ_PHONE_STATE">Observer l'état d'appel pour le blocage « Décrocher puis raccrocher ».</td></tr>
+                  <tr><td class="perm-name">BIND_NOTIFICATION_LISTENER_SERVICE</td><td data-i18n="perm.BIND_NOTIFICATION_LISTENER_SERVICE">Filtrer localement les notifications d'applications pour les alertes SMS / Push.</td></tr>
+                  <tr><td class="perm-name">WRITE_SETTINGS</td><td data-i18n="perm.WRITE_SETTINGS">Personnaliser la sonnerie locale lorsqu'une automatisation utilisateur l'exige.</td></tr>
+                  <tr><td class="perm-name">READ_LOGS</td><td data-i18n="perm.READ_LOGS">Exporter un journal de diagnostic local uniquement lors d'une action manuelle de l'utilisateur.</td></tr>
+                  <tr><td class="perm-name">SYSTEM_ALERT_WINDOW</td><td data-i18n="perm.SYSTEM_ALERT_WINDOW">Afficher une bulle locale d'information d'appelant si activée.</td></tr>
+                  <tr><td class="perm-name">SCHEDULE_EXACT_ALARM</td><td data-i18n="perm.SCHEDULE_EXACT_ALARM">Répéter des rappels de notifications locales si l'option est activée.</td></tr>
+                  <tr><td class="perm-name">REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</td><td data-i18n="perm.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS">Assurer la fiabilité du filtrage local face aux restrictions batterie agressives.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark">
+              <img src="assets/icon.svg" alt="" width="32" height="32" />
+            </span>
+            <span>RemoveSpammers</span>
+          </a>
+          <p data-i18n="footer.desc">
+            Bloqueur d'appels et de SMS Android 100 % hors-ligne, modernisé avec Material 3, des widgets Glance et le preset officiel ARCEP France.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer.colProject">Projet</h4>
+          <ul>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkRepo">Dépôt GitHub</a></li>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkReleases">Releases signées</a></li>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers/issues" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkIssues">Signaler un bug</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer.colLegal">Documentation</h4>
+          <ul>
+            <li><a href="index.html" data-i18n="nav.home">Accueil</a></li>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers/blob/master/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkArch">Architecture</a></li>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkLicense">Licence MIT</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>
+          <span data-i18n="footer.attribution">Fork open-source (Licence MIT) basé sur aj3423/SpamBlocker, créé par aj3423.</span>
+          · <a href="https://github.com/aj3423/SpamBlocker" target="_blank" rel="noopener noreferrer">aj3423/SpamBlocker</a>
+        </span>
+        <span data-i18n="footer.offline">Site statique sans cookies ni traceurs.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RemoveSpammers — Bloqueur d'appels et SMS Android 100 % hors-ligne</title>
+  <meta
+    name="description"
+    content="RemoveSpammers bloque le démarchage et le spam sur Android sans aucune permission réseau. Material 3, Mode Simple & Expert, 22 plages officielles ARCEP France et widgets Glance."
+  />
+  <meta name="theme-color" content="#0b1526" />
+  <link rel="canonical" href="https://hdg-agent.github.io/RemoveSpammers/" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-512.png" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RemoveSpammers — Bloqueur Android 100 % hors-ligne" />
+  <meta
+    property="og:description"
+    content="Zéro permission réseau, Material 3, Mode Simple & Expert, widgets Glance et 22 plages officielles ARCEP France."
+  />
+  <meta property="og:url" content="https://hdg-agent.github.io/RemoveSpammers/" />
+  <meta property="og:image" content="https://hdg-agent.github.io/RemoveSpammers/assets/og-banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main-content" data-i18n="skip">Aller au contenu principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="brand-home">
+        <span class="brand-mark">
+          <img src="assets/icon.svg" alt="" width="32" height="32" />
+        </span>
+        <span>RemoveSpammers</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#offline" data-i18n="nav.offline">Hors-ligne</a>
+        <a href="#arcep" data-i18n="nav.arcep">ARCEP France</a>
+        <a href="#features" data-i18n="nav.features">Fonctionnalités</a>
+        <a href="#install" data-i18n="nav.install">Installer</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Confidentialité</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="segmented" role="group" aria-label="Language">
+          <button type="button" id="lang-fr" data-lang-btn="fr" aria-pressed="true">FR</button>
+          <button type="button" id="lang-en" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          data-i18n-aria="nav.themeToggle"
+          aria-label="Changer de thème clair ou sombre"
+        >
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+
+        <a
+          class="nav-github"
+          id="nav-github-link"
+          href="https://github.com/hdg-agent/RemoveSpammers"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.56 2.56 0 0 0 3.5 1 2.57 2.57 0 0 1 .76-1.6c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.23-3.22 4.3 4.3 0 0 1 .12-3.17s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.17 4.64 4.64 0 0 1 1.23 3.22c0 4.61-2.81 5.63-5.48 5.92a2.87 2.87 0 0 1 .82 2.23v3.3c0 .32.21.7.82.58A12 12 0 0 0 12 .5Z" />
+          </svg>
+          <span data-i18n="nav.github">GitHub</span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          data-i18n-aria="nav.menuToggle"
+          aria-label="Ouvrir le menu de navigation"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <nav aria-label="Navigation mobile">
+        <a href="#offline" data-i18n="nav.offline">Hors-ligne</a>
+        <a href="#arcep" data-i18n="nav.arcep">ARCEP France</a>
+        <a href="#features" data-i18n="nav.features">Fonctionnalités</a>
+        <a href="#install" data-i18n="nav.install">Installer</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Confidentialité</a>
+        <a href="https://github.com/hdg-agent/RemoveSpammers" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ===================================================================
+         Hero
+         =================================================================== -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow" data-i18n="hero.eyebrow">ANDROID 10–16 · OPEN SOURCE MIT · ZÉRO PERMISSION RÉSEAU</span>
+          <h1 data-i18n="hero.title">Bloquez le démarchage et le spam. Sans jamais toucher à Internet.</h1>
+          <p class="hero-lead" data-i18n="hero.lead">
+            RemoveSpammers est un bloqueur d'appels et de SMS moderne pour Android, conçu autour d'une règle stricte : zéro permission réseau dans le binaire. Profitez d'une interface Material 3, d'un mode Simple pensé pour tous, de 3 widgets Glance et des 22 plages officielles ARCEP France.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              id="hero-download-btn"
+              href="https://github.com/hdg-agent/RemoveSpammers/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-i18n="hero.ctaDownload">Télécharger l'APK signé</span>
+            </a>
+
+            <a
+              class="btn btn-secondary"
+              id="hero-source-btn"
+              href="https://github.com/hdg-agent/RemoveSpammers"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="hero.ctaSource"
+            >
+              Code source (MIT)
+            </a>
+          </div>
+
+          <div class="release-meta">
+            <span data-i18n="hero.releaseLabel">Dernière release signée :</span>
+            <code id="release-version">v0.1.0</code>
+            <code>SHA-256</code>
+          </div>
+
+          <div class="hero-metrics">
+            <div>
+              <span class="metric-value">0</span>
+              <span class="metric-label" data-i18n="hero.metricOfflineLabel">Permission réseau dans l'APK &amp; AAB</span>
+            </div>
+            <div>
+              <span class="metric-value">22</span>
+              <span class="metric-label" data-i18n="hero.metricArcepLabel">Plages officielles ARCEP France</span>
+            </div>
+            <div>
+              <span class="metric-value">API 36</span>
+              <span class="metric-label" data-i18n="hero.metricApiLabel">Prêt pour Android 16 &amp; Play Store</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Material 3 Android Device Preview -->
+        <div class="phone-stage">
+          <div class="phone-frame" data-i18n-aria="phone.ariaFrame" aria-label="Aperçu interactif de RemoveSpammers">
+            <div class="phone-screen">
+              <div class="phone-statusbar">
+                <span>11:42</span>
+                <span class="phone-status-icons">
+                  <span class="offline-tag">OFFLINE</span>
+                  <span>5G</span>
+                  <span>96%</span>
+                </span>
+              </div>
+
+              <div class="phone-body">
+                <!-- Home View -->
+                <div class="phone-view active" data-phone-view="home">
+                  <div class="app-card">
+                    <div class="app-hero-row">
+                      <div class="app-hero-left">
+                        <span class="app-hero-icon">
+                          <img src="assets/icon.svg" alt="" width="34" height="34" />
+                        </span>
+                        <div>
+                          <div class="app-card-title" id="phone-protection-title" data-i18n="phone.protectionOn">Protection active</div>
+                          <div class="app-card-sub" id="phone-protection-sub" data-i18n="phone.subOn">Filtrage local · hors-ligne</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        class="m3-switch"
+                        id="phone-master-switch"
+                        role="switch"
+                        aria-checked="true"
+                        data-i18n-aria="phone.ariaSwitch"
+                        aria-label="Activer ou mettre en pause la protection"
+                      ></button>
+                    </div>
+                    <div class="channel-chips">
+                      <button type="button" class="channel-chip" aria-pressed="true" data-i18n="phone.calls">Appels</button>
+                      <button type="button" class="channel-chip" aria-pressed="true" data-i18n="phone.sms">SMS</button>
+                      <button type="button" class="channel-chip" aria-pressed="false" data-i18n="phone.mms">MMS</button>
+                    </div>
+                  </div>
+
+                  <div class="app-stats-row">
+                    <div class="app-stat-box">
+                      <span class="app-stat-num">4</span>
+                      <span class="app-stat-lbl" data-i18n="phone.today">Aujourd'hui</span>
+                    </div>
+                    <div class="app-stat-box">
+                      <span class="app-stat-num">23</span>
+                      <span class="app-stat-lbl" data-i18n="phone.week">7 jours</span>
+                    </div>
+                    <div class="app-stat-box">
+                      <span class="app-stat-num">22</span>
+                      <span class="app-stat-lbl" data-i18n="phone.rules">Règles actives</span>
+                    </div>
+                  </div>
+
+                  <div class="app-card">
+                    <div class="app-card-title" data-i18n="phone.chartTitle">Bloqués sur 7 jours</div>
+                    <div class="mini-chart" aria-hidden="true">
+                      <div class="mini-bar-col"><span class="mini-bar" style="height: 36%"></span><span class="mini-bar-day" data-i18n="day.mon">L</span></div>
+                      <div class="mini-bar-col"><span class="mini-bar" style="height: 68%"></span><span class="mini-bar-day" data-i18n="day.tue">M</span></div>
+                      <div class="mini-bar-col"><span class="mini-bar" style="height: 45%"></span><span class="mini-bar-day" data-i18n="day.wed">M</span></div>
+                      <div class="mini-bar-col"><span class="mini-bar" style="height: 92%"></span><span class="mini-bar-day" data-i18n="day.thu">J</span></div>
+                      <div class="mini-bar-col"><span class="mini-bar" style="height: 58%"></span><span class="mini-bar-day" data-i18n="day.fri">V</span></div>
+                      <div class="mini-bar-col"><span class="mini-bar" style="height: 24%"></span><span class="mini-bar-day" data-i18n="day.sat">S</span></div>
+                      <div class="mini-bar-col"><span class="mini-bar" style="height: 76%"></span><span class="mini-bar-day" data-i18n="day.sun">D</span></div>
+                    </div>
+                  </div>
+
+                  <div class="app-card">
+                    <div class="app-card-title" data-i18n="phone.recentTitle">Derniers blocages</div>
+                    <div class="app-log-item">
+                      <div>
+                        <div class="app-log-num">01 62 48 19 02</div>
+                        <div class="app-log-reason" data-i18n="phone.reasonMetro">ARCEP Métropole (+33)</div>
+                      </div>
+                      <span class="app-log-badge" data-i18n="phone.blockedBadge">Bloqué</span>
+                    </div>
+                    <div class="app-log-item">
+                      <div>
+                        <div class="app-log-num">+590 5987 12345</div>
+                        <div class="app-log-reason" data-i18n="phone.reasonDom">ARCEP Outre-mer (+590)</div>
+                      </div>
+                      <span class="app-log-badge" data-i18n="phone.blockedBadge">Bloqué</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Settings View (Simple / Expert toggle) -->
+                <div class="phone-view" data-phone-view="settings">
+                  <div class="phone-mode-switch" role="group" aria-label="Mode des réglages">
+                    <button type="button" id="phone-mode-simple" aria-pressed="true" data-i18n="phone.modeSimple">Simple</button>
+                    <button type="button" id="phone-mode-expert" aria-pressed="false" data-i18n="phone.modeExpert">Expert</button>
+                  </div>
+
+                  <div class="app-card" id="phone-settings-simple">
+                    <div class="app-setting-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.sContacts">Autoriser les contacts</div>
+                        <div class="app-card-sub" data-i18n="phone.sContactsSub">Laisse toujours sonner vos proches</div>
+                      </div>
+                      <span class="app-setting-pill">ON</span>
+                    </div>
+                    <div class="app-setting-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.sRepeated">Appels répétés</div>
+                        <div class="app-card-sub" data-i18n="phone.sRepeatedSub">Autorise un rappel sous 5 min</div>
+                      </div>
+                      <span class="app-setting-pill">5 min</span>
+                    </div>
+                    <div class="app-setting-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.sDialed">Numéros appelés</div>
+                        <div class="app-card-sub" data-i18n="phone.sDialedSub">Autorise vos appels des 7 derniers jours</div>
+                      </div>
+                      <span class="app-setting-pill">7 j</span>
+                    </div>
+                    <div class="app-setting-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.sQuiet">Horaires calmes</div>
+                        <div class="app-card-sub" data-i18n="phone.sQuietSub">Met le filtrage en pause sur une plage</div>
+                      </div>
+                      <span class="app-setting-pill">22:00</span>
+                    </div>
+                  </div>
+
+                  <div class="app-card" id="phone-settings-expert" style="display: none">
+                    <div class="app-setting-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.eRegex">Règles Regex (Numéro &amp; SMS)</div>
+                        <div class="app-card-sub" data-i18n="phone.eRegexSub">Priorités, drapeaux, plannings multi-SIM</div>
+                      </div>
+                      <span class="app-setting-pill">P:0</span>
+                    </div>
+                    <div class="app-setting-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.eStir">Attestation STIR/SHAKEN</div>
+                        <div class="app-card-sub" data-i18n="phone.eStirSub">Vérification opérateur &amp; journaux détaillés</div>
+                      </div>
+                      <span class="app-setting-pill">API 30+</span>
+                    </div>
+                    <div class="app-setting-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.eAi">IA Locale (Naive Bayes)</div>
+                        <div class="app-card-sub" data-i18n="phone.eAiSub">Classification SMS 100 % sur l'appareil</div>
+                      </div>
+                      <span class="app-setting-pill">Local</span>
+                    </div>
+                    <div class="app-setting-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.eAuto">Automatisations hors-ligne</div>
+                        <div class="app-card-sub" data-i18n="phone.eAutoSub">Calendrier, imports locaux, sans accès web</div>
+                      </div>
+                      <span class="app-setting-pill">0 Net</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ARCEP View -->
+                <div class="phone-view" data-phone-view="arcep">
+                  <div class="app-card">
+                    <div class="app-hero-row">
+                      <div>
+                        <div class="app-card-title" data-i18n="phone.arcepTitle">Démarchage France (ARCEP)</div>
+                        <div class="app-card-sub" data-i18n="phone.arcepSub">22 / 22 plages officielles protégées</div>
+                      </div>
+                      <span class="app-setting-pill">22/22</span>
+                    </div>
+                  </div>
+
+                  <div class="app-card">
+                    <div class="app-card-title" data-i18n="phone.arcepMetro">Métropole (+33) · 12 plages</div>
+                    <div class="phone-prefix-grid">
+                      <span class="phone-prefix">0162</span><span class="phone-prefix">0163</span>
+                      <span class="phone-prefix">0270</span><span class="phone-prefix">0271</span>
+                      <span class="phone-prefix">0377</span><span class="phone-prefix">0378</span>
+                      <span class="phone-prefix">0424</span><span class="phone-prefix">0425</span>
+                      <span class="phone-prefix">0568</span><span class="phone-prefix">0569</span>
+                      <span class="phone-prefix">0948</span><span class="phone-prefix">0949</span>
+                    </div>
+                  </div>
+
+                  <div class="app-card">
+                    <div class="app-card-title" data-i18n="phone.arcepDom">Outre-mer · 10 plages (dont 5 de 2026)</div>
+                    <div class="phone-prefix-grid">
+                      <span class="phone-prefix">09475</span><span class="phone-prefix">09476</span>
+                      <span class="phone-prefix">09477</span><span class="phone-prefix">09478</span>
+                      <span class="phone-prefix">09479</span><span class="phone-prefix is-new">05987</span>
+                      <span class="phone-prefix is-new">05988</span><span class="phone-prefix is-new">05989</span>
+                      <span class="phone-prefix is-new">02688</span><span class="phone-prefix is-new">02689</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="phone-nav" role="tablist" data-i18n-aria="phone.ariaTabs" aria-label="Écrans de l'aperçu">
+                <button type="button" id="phone-tab-home" data-phone-tab="home" role="tab" aria-selected="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                  </svg>
+                  <span data-i18n="phone.tabHome">Accueil</span>
+                </button>
+                <button type="button" id="phone-tab-settings" data-phone-tab="settings" role="tab" aria-selected="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.2.64.79 1.07 1.46 1.09H21a2 2 0 1 1 0 4h-.09c-.67.02-1.26.45-1.51 1Z" />
+                  </svg>
+                  <span data-i18n="phone.tabSettings">Réglages</span>
+                </button>
+                <button type="button" id="phone-tab-arcep" data-phone-tab="arcep" role="tab" aria-selected="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
+                    <line x1="2" y1="2" x2="22" y2="22" />
+                  </svg>
+                  <span data-i18n="phone.tabArcep">ARCEP</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="phone-caption" data-i18n="phone.caption">
+            Aperçu interactif : cliquez sur les onglets, l'interrupteur ou le mode Simple / Expert.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Zero-Network Guarantee
+         =================================================================== -->
+    <section class="section section-subtle" id="offline">
+      <div class="container split-2">
+        <div>
+          <span class="eyebrow" data-i18n="offline.eyebrow">CONFIDENTIALITÉ PAR ARCHITECTURE</span>
+          <h2 data-i18n="offline.title">Zéro permission réseau, vérifié automatiquement à chaque build.</h2>
+          <p style="margin-top: 16px" data-i18n="offline.lead">
+            Contrairement aux annuaires inversés connectés, RemoveSpammers ne peut techniquement envoyer ni votre journal d'appels, ni vos SMS, ni votre carnet de contacts vers un serveur externe.
+          </p>
+
+          <ul class="check-list">
+            <li>
+              <span class="check-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span data-i18n="offline.point1">Les 6 permissions réseau et Wi-Fi sont explicitement supprimées du manifeste fusionné via tools:node="remove" (y compris les permissions transitives).</span>
+            </li>
+            <li>
+              <span class="check-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span data-i18n="offline.point2">Chaque PR et chaque release exécute scripts/verify_release_artifacts.sh sur l'APK final et le bundle Play Store (.aab) avant publication.</span>
+            </li>
+            <li>
+              <span class="check-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </span>
+              <span data-i18n="offline.point3">Aucun SDK publicitaire, aucune télémétrie, aucun traqueur. Les fonctionnalités réseau héritées sont masquées et bloquées hors-ligne.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-panel-head">
+            <span data-i18n="offline.codeTitle">AndroidManifest.xml &amp; contrôle CI</span>
+            <span class="code-badge-ok" data-i18n="offline.codeBadge">0 permission réseau</span>
+          </div>
+          <pre><code><span class="tok-dim">&lt;!-- app/src/main/AndroidManifest.xml --&gt;</span>
+<span class="tok-tag">&lt;uses-permission</span> <span class="tok-attr">android:name</span>=<span class="tok-str">"android.permission.INTERNET"</span> <span class="tok-attr">tools:node</span>=<span class="tok-str">"remove"</span> <span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;uses-permission</span> <span class="tok-attr">android:name</span>=<span class="tok-str">"android.permission.ACCESS_NETWORK_STATE"</span> <span class="tok-attr">tools:node</span>=<span class="tok-str">"remove"</span> <span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;uses-permission</span> <span class="tok-attr">android:name</span>=<span class="tok-str">"android.permission.ACCESS_WIFI_STATE"</span> <span class="tok-attr">tools:node</span>=<span class="tok-str">"remove"</span> <span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;uses-permission</span> <span class="tok-attr">android:name</span>=<span class="tok-str">"android.permission.CHANGE_NETWORK_STATE"</span> <span class="tok-attr">tools:node</span>=<span class="tok-str">"remove"</span> <span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;uses-permission</span> <span class="tok-attr">android:name</span>=<span class="tok-str">"android.permission.CHANGE_WIFI_STATE"</span> <span class="tok-attr">tools:node</span>=<span class="tok-str">"remove"</span> <span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;uses-permission</span> <span class="tok-attr">android:name</span>=<span class="tok-str">"android.permission.NEARBY_WIFI_DEVICES"</span> <span class="tok-attr">tools:node</span>=<span class="tok-str">"remove"</span> <span class="tok-tag">/&gt;</span>
+
+<span class="tok-dim">$ ./scripts/verify_release_artifacts.sh --min-target-sdk 36 --require-release</span>
+<span class="tok-ok">[OK] Verified release artifacts:</span>
+  - targetSdk   : 36 (Android 16)
+  - debuggable  : false (release R8)
+  - networkPerm : <span class="tok-ok">0 forbidden permissions in APK &amp; AAB &amp; merged manifest</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Interactive French ARCEP Telemarketing Section
+         =================================================================== -->
+    <section class="section" id="arcep">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow" data-i18n="arcep.eyebrow">DÉMARCHAGE COMMERCIAL EN FRANCE</span>
+          <h2 data-i18n="arcep.title">Toutes les 22 plages officielles ARCEP, prêtes en un geste.</h2>
+          <p data-i18n="arcep.lead">
+            Proposé dès l'ouverture via une pop-up discrète puis accessible dans les Réglages, le preset France couvre les décisions ARCEP n° 2022-1583 (2023) et n° 2025-2215 (1er janvier 2026), avec correspondance à longueur exacte pour éviter tout faux positif étranger.
+          </p>
+        </div>
+
+        <div class="tester-surface">
+          <label class="sr-only" for="arcep-input" data-i18n="arcep.inputLabel">
+            Tester un numéro contre le moteur ARCEP de RemoveSpammers
+          </label>
+          <div class="tester-bar">
+            <input
+              type="text"
+              id="arcep-input"
+              class="tester-input"
+              autocomplete="off"
+              spellcheck="false"
+              value="01 62 12 34 56"
+              data-i18n-placeholder="arcep.placeholder"
+              placeholder="Ex. 01 62 12 34 56 ou +590 5987 12345"
+            />
+            <button type="button" class="btn btn-secondary" id="arcep-clear" data-i18n="arcep.clearBtn">
+              Effacer
+            </button>
+          </div>
+
+          <div class="tester-samples">
+            <span class="tester-samples-label" data-i18n="arcep.samplesLabel">Exemples :</span>
+            <button type="button" class="sample-chip" data-sample-number="01 62 12 34 56">01 62 12 34 56</button>
+            <button type="button" class="sample-chip" data-sample-number="+590 5987 12345">+590 5987 12345</button>
+            <button type="button" class="sample-chip" data-sample-number="+262 9478 54321">+262 9478 54321</button>
+            <button type="button" class="sample-chip" data-sample-number="01 51 01 23 45" data-i18n="arcep.sampleCivic">01 51 01 23 45 (Intérêt général)</button>
+            <button type="button" class="sample-chip" data-sample-number="+1 620 555 0199" data-i18n="arcep.sampleForeign">+1 620 555 0199 (USA)</button>
+          </div>
+
+          <div class="verdict-box" id="arcep-verdict" aria-live="polite">
+            <div>
+              <div class="verdict-title" id="arcep-verdict-title">Bloqué — Démarchage commercial ARCEP</div>
+              <div class="verdict-detail" id="arcep-verdict-detail"></div>
+            </div>
+            <span class="verdict-norm" id="arcep-verdict-norm"></span>
+          </div>
+        </div>
+
+        <div class="arcep-table-wrap">
+          <table class="arcep-table">
+            <thead>
+              <tr>
+                <th data-i18n="arcep.colTerritory">Territoire</th>
+                <th data-i18n="arcep.colPrefixes">Préfixes officiels (en bleu-vert : ajouts 2026)</th>
+                <th data-i18n="arcep.colDecision">Cadre ARCEP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong data-i18n="arcep.tMetro">France métropolitaine (+33)</strong></td>
+                <td>
+                  <div class="prefix-list">
+                    <span class="prefix-code">0162</span><span class="prefix-code">0163</span>
+                    <span class="prefix-code">0270</span><span class="prefix-code">0271</span>
+                    <span class="prefix-code">0377</span><span class="prefix-code">0378</span>
+                    <span class="prefix-code">0424</span><span class="prefix-code">0425</span>
+                    <span class="prefix-code">0568</span><span class="prefix-code">0569</span>
+                    <span class="prefix-code">0948</span><span class="prefix-code">0949</span>
+                  </div>
+                </td>
+                <td><span class="decision-note" data-i18n="arcep.dMetro">12 plages · Décision 2022-1583</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="arcep.tGuad">Guadeloupe, St-Martin, St-Barthélemy (+590)</strong></td>
+                <td>
+                  <div class="prefix-list">
+                    <span class="prefix-code">09475</span>
+                    <span class="prefix-code is-2026">05987 · 2026</span>
+                  </div>
+                </td>
+                <td><span class="decision-note" data-i18n="arcep.dDomMixed">2022-1583 + 2025-2215 (2026)</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="arcep.tGuyane">Guyane (+594)</strong></td>
+                <td>
+                  <div class="prefix-list">
+                    <span class="prefix-code">09476</span>
+                    <span class="prefix-code is-2026">05988 · 2026</span>
+                  </div>
+                </td>
+                <td><span class="decision-note" data-i18n="arcep.dDomMixed">2022-1583 + 2025-2215 (2026)</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="arcep.tMart">Martinique (+596)</strong></td>
+                <td>
+                  <div class="prefix-list">
+                    <span class="prefix-code">09477</span>
+                    <span class="prefix-code is-2026">05989 · 2026</span>
+                  </div>
+                </td>
+                <td><span class="decision-note" data-i18n="arcep.dDomMixed">2022-1583 + 2025-2215 (2026)</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="arcep.tReunion">La Réunion &amp; Mayotte (+262)</strong></td>
+                <td>
+                  <div class="prefix-list">
+                    <span class="prefix-code">09478</span>
+                    <span class="prefix-code">09479</span>
+                    <span class="prefix-code is-2026">02688 · 2026</span>
+                    <span class="prefix-code is-2026">02689 · 2026</span>
+                  </div>
+                </td>
+                <td><span class="decision-note" data-i18n="arcep.dDomMixed">2022-1583 + 2025-2215 (2026)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="arcep-details">
+          <summary data-i18n="arcep.regexSummary">Voir les 2 expressions exactes utilisées dans l'application</summary>
+          <pre><code># Mainland (+33) — 12 prefixes
+(33)?0?(162|163|270|271|377|378|424|425|568|569|948|949)\d{6}
+
+# Overseas (+590, +594, +596, +262) — 10 prefixes
+((590)?0?(9475|5987)|(594)?0?(9476|5988)|(596)?0?(9477|5989)|(262)?0?(9478|9479|2688|2689))\d{5}</code></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Features — Simple & Expert, Widgets, Local Engine
+         =================================================================== -->
+    <section class="section section-subtle" id="features">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow" data-i18n="features.eyebrow">CONÇU POUR TOUS</span>
+          <h2 data-i18n="features.title">Simple au quotidien, redoutable quand vous voulez aller plus loin.</h2>
+          <p data-i18n="features.lead">
+            RemoveSpammers conserve la puissance du moteur local de SpamBlocker tout en éliminant le jargon technique par défaut.
+          </p>
+        </div>
+
+        <div class="feature-stack">
+          <!-- Row 01: Simple vs Expert -->
+          <article class="feature-row">
+            <div>
+              <span class="feature-num" data-i18n="f1.num">01 · RÉGLAGES</span>
+              <h3 data-i18n="f1.title">Mode Simple par défaut, Mode Expert sans compromis</h3>
+              <p data-i18n="f1.body">
+                Fini les priorités numériques et les accordéons cryptiques dès le premier écran. Par défaut, les réglages vont à l'essentiel ; un basculeur segmenté déverrouille instantanément l'intégralité des outils avancés, sans rien perdre de vos règles ni de vos sauvegardes.
+              </p>
+              <ul class="feature-points">
+                <li data-i18n="f1.p1">Sous-titres en langage courant et noms de langues lisibles (Français, English…).</li>
+                <li data-i18n="f1.p2">Options réseau mortes (PhoneBlock, FTC, requêtes HTTP) masquées automatiquement hors-ligne.</li>
+                <li data-i18n="f1.p3">100 % compatible avec les exports JSON de aj3423/SpamBlocker.</li>
+              </ul>
+            </div>
+
+            <div class="mode-compare">
+              <div class="mode-panel">
+                <h4>
+                  <span data-i18n="f1.simpleTitle">Mode Simple</span>
+                  <span class="mode-tag" data-i18n="f1.simpleTag">Par défaut</span>
+                </h4>
+                <ul>
+                  <li data-i18n="f1.s1">Interrupteur global Appels / SMS / MMS</li>
+                  <li data-i18n="f1.s2">Preset démarchage ARCEP France en 1 tap</li>
+                  <li data-i18n="f1.s3">Contacts + blocage des inconnus</li>
+                  <li data-i18n="f1.s4">Appels répétés, numéros appelés, horaires calmes</li>
+                  <li data-i18n="f1.s5">Liste bloquée locale &amp; sauvegarde hors-ligne</li>
+                </ul>
+              </div>
+              <div class="mode-panel">
+                <h4>
+                  <span data-i18n="f1.expertTitle">Mode Expert</span>
+                  <span class="mode-tag" data-i18n="f1.expertTag">À la demande</span>
+                </h4>
+                <ul>
+                  <li data-i18n="f1.e1">Règles Regex Numéro, CNAP, SMS &amp; Quick Copy</li>
+                  <li data-i18n="f1.e2">Priorités fines, plannings &amp; filtrage multi-SIM</li>
+                  <li data-i18n="f1.e3">Attestation STIR/SHAKEN &amp; journal complet</li>
+                  <li data-i18n="f1.e4">IA SMS locale (Naive Bayes) &amp; anti SMS Bomb</li>
+                  <li data-i18n="f1.e5">Automatisations locales (Calendrier, imports)</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Row 02: Dashboard, Widgets & Material 3 Palettes -->
+          <article class="feature-row">
+            <div>
+              <span class="feature-num" data-i18n="f2.num">02 · INTERFACE &amp; WIDGETS</span>
+              <h3 data-i18n="f2.title">Tableau de bord Material 3 &amp; 3 widgets Glance</h3>
+              <p data-i18n="f2.body">
+                Suivez l'activité de blocage d'un coup d'œil depuis l'onglet Accueil ou directement sur votre écran d'accueil Android, avec 5 thèmes soignés, un vrai mode AMOLED noir pur et la couleur dynamique Material You.
+              </p>
+              <ul class="feature-points">
+                <li data-i18n="f2.p1">Statistiques du jour et sur 7 jours calculées par projections SQL légères hors thread UI.</li>
+                <li data-i18n="f2.p2">Cache LRU des contacts et avatars pour un historique fluide sans ralentissement.</li>
+                <li data-i18n="f2.p3">Testez les palettes ci-contre : l'aperçu du téléphone en haut s'adapte en direct.</li>
+              </ul>
+            </div>
+
+            <div class="widget-showcase">
+              <div class="widget-strip">
+                <div class="widget-tile">
+                  <span class="widget-size">2 × 1</span>
+                  <strong data-i18n="f2.w1Title">Protection</strong>
+                  <span data-i18n="f2.w1Desc">Activation immédiate et compteur de blocages du jour.</span>
+                </div>
+                <div class="widget-tile">
+                  <span class="widget-size">4 × 2</span>
+                  <strong data-i18n="f2.w2Title">Résumé 7 jours</strong>
+                  <span data-i18n="f2.w2Desc">Appels et SMS bloqués, nombre de règles et accès rapide.</span>
+                </div>
+                <div class="widget-tile">
+                  <span class="widget-size">4 × 3</span>
+                  <strong data-i18n="f2.w3Title">Derniers bloqués</strong>
+                  <span data-i18n="f2.w3Desc">Fil déroulant des derniers numéros bloqués et leur motif.</span>
+                </div>
+              </div>
+
+              <div class="theme-swatches" role="group" aria-label="Palettes Material 3">
+                <span class="swatch-label" data-i18n="f2.swatchLabel">Palettes Material 3 :</span>
+                <button type="button" class="swatch-btn" data-preset="shield_teal" aria-pressed="true">
+                  <span class="swatch-dot" style="background: #00a896"></span>Shield Teal
+                </button>
+                <button type="button" class="swatch-btn" data-preset="midnight_indigo" aria-pressed="false">
+                  <span class="swatch-dot" style="background: #4e63d6"></span>Midnight Indigo
+                </button>
+                <button type="button" class="swatch-btn" data-preset="emerald_guard" aria-pressed="false">
+                  <span class="swatch-dot" style="background: #00c48c"></span>Emerald Guard
+                </button>
+                <button type="button" class="swatch-btn" data-preset="crimson_defense" aria-pressed="false">
+                  <span class="swatch-dot" style="background: #d13849"></span>Crimson Defense
+                </button>
+                <button type="button" class="swatch-btn" data-preset="slate_minimal" aria-pressed="false">
+                  <span class="swatch-dot" style="background: #526780"></span>Slate Minimal
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Row 03: Local Engine -->
+          <article class="feature-row">
+            <div>
+              <span class="feature-num" data-i18n="f3.num">03 · MOTEUR LOCAL</span>
+              <h3 data-i18n="f3.title">Léger, natif Android et sans service persistant</h3>
+              <p data-i18n="f3.body">
+                RemoveSpammers s'appuie sur l'API système CallScreeningService (Android 10+) sans remplacer votre application Téléphone ni consommer votre batterie en arrière-plan.
+              </p>
+            </div>
+
+            <div class="cap-grid">
+              <div class="cap-item">
+                <strong data-i18n="f3.c1Title">Filtrage avant sonnerie</strong>
+                <p data-i18n="f3.c1Desc">Rejet silencieux, mise en sourdine ou décrocher-raccrocher (avec détection d'appel en cours AudioManager + TelecomManager).</p>
+              </div>
+              <div class="cap-item">
+                <strong data-i18n="f3.c2Title">Base locale &amp; libphonenumber</strong>
+                <p data-i18n="f3.c2Desc">Import CSV/JSON/TXT hors-ligne, géolocalisation et identification opérateur 100 % locales.</p>
+              </div>
+              <div class="cap-item">
+                <strong data-i18n="f3.c3Title">Suivi amont maîtrisé</strong>
+                <p data-i18n="f3.c3Desc">Veille automatisée sur aj3423/SpamBlocker pour intégrer sélectivement les correctifs utiles.</p>
+              </div>
+              <div class="cap-item">
+                <strong data-i18n="f3.c4Title">Prêt pour Android 16 (API 36)</strong>
+                <p data-i18n="f3.c4Desc">Builds R8 signés (.apk F-Droid/GitHub &amp; .aab Play Store) sans découpage de langues.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Installation & Verification
+         =================================================================== -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow" data-i18n="install.eyebrow">INSTALLATION</span>
+          <h2 data-i18n="install.title">Installez et vérifiez votre APK en moins de deux minutes.</h2>
+          <p data-i18n="install.lead">
+            Toutes les releases GitHub publient exclusivement un APK R8 signé accompagné de ses sommes de contrôle SHA-256.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-index">01</span>
+            <h3 data-i18n="install.s1Title">Télécharger la dernière release</h3>
+            <p data-i18n="install.s1Desc">
+              Récupérez l'APK signé RemoveSpammers-vX.Y.Z-fdroid-release.apk et SHA256SUMS.txt sur GitHub Releases (Android 10 ou supérieur).
+            </p>
+            <div class="copy-cmd">
+              <a
+                class="btn btn-primary btn-sm"
+                id="install-releases-btn"
+                href="https://github.com/hdg-agent/RemoveSpammers/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="install.s1Btn"
+              >
+                Ouvrir GitHub Releases
+              </a>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <span class="step-index">02</span>
+            <h3 data-i18n="install.s2Title">Vérifier l'intégrité SHA-256</h3>
+            <p data-i18n="install.s2Desc">
+              Contrôlez localement que le fichier téléchargé correspond exactement au binaire compilé et signé par le pipeline.
+            </p>
+            <div class="copy-cmd">
+              <div class="cmd-box">
+                <code id="sha-cmd-text">sha256sum -c SHA256SUMS.txt</code>
+                <button type="button" class="cmd-copy-btn" id="copy-sha-btn" data-i18n="install.copy">Copier</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <span class="step-index">03</span>
+            <h3 data-i18n="install.s3Title">Activer le filtrage &amp; ARCEP</h3>
+            <p data-i18n="install.s3Desc">
+              Accordez le rôle Android « Filtrage d'appels » puis confirmez la pop-up ARCEP France (ou activez-la dans Réglages) pour bloquer les 22 plages officielles.
+            </p>
+          </article>
+        </div>
+
+        <div class="install-banner">
+          <p data-i18n="install.playNote">
+            Publication Google Play : le bundle signé API 36+ (com.hdg.removespammers.play) dispose d'une politique de confidentialité hébergée directement sur ce site.
+          </p>
+          <a class="btn btn-secondary btn-sm" href="privacy.html" id="install-privacy-btn" data-i18n="install.privacyCta">
+            Voir la politique de confidentialité
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <span class="brand-mark">
+              <img src="assets/icon.svg" alt="" width="32" height="32" />
+            </span>
+            <span>RemoveSpammers</span>
+          </a>
+          <p data-i18n="footer.desc">
+            Bloqueur d'appels et de SMS Android 100 % hors-ligne, modernisé avec Material 3, des widgets Glance et le preset officiel ARCEP France.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer.colProject">Projet</h4>
+          <ul>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkRepo">Dépôt GitHub</a></li>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkReleases">Releases signées</a></li>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers/issues" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkIssues">Signaler un bug</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer.colLegal">Documentation</h4>
+          <ul>
+            <li><a href="privacy.html" data-i18n="footer.linkPrivacy">Politique de confidentialité</a></li>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers/blob/master/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkArch">Architecture</a></li>
+            <li><a href="https://github.com/hdg-agent/RemoveSpammers/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer.linkLicense">Licence MIT</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>
+          <span data-i18n="footer.attribution">Fork open-source (Licence MIT) basé sur aj3423/SpamBlocker, créé par aj3423.</span>
+          · <a href="https://github.com/aj3423/SpamBlocker" target="_blank" rel="noopener noreferrer">aj3423/SpamBlocker</a>
+        </span>
+        <span data-i18n="footer.offline">Site statique sans cookies ni traceurs.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
