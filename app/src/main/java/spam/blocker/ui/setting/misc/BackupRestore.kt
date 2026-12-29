@@ -37,6 +37,7 @@ import spam.blocker.config.Configs
 import spam.blocker.config.emptyCategorySelection
 import spam.blocker.db.Bot
 import spam.blocker.db.SpamTable
+import spam.blocker.domain.SettingsVisibilityPolicy
 import spam.blocker.service.bot.FileAction
 import spam.blocker.ui.M
 import spam.blocker.ui.setting.LabeledRow
@@ -66,6 +67,7 @@ import spam.blocker.ui.widgets.StrInputBox
 import spam.blocker.util.Algorithm
 import spam.blocker.util.BackupUtils
 import spam.blocker.util.Lambda
+import spam.blocker.util.Util
 import spam.blocker.util.spf
 import spam.blocker.util.toFolderDisplayName
 import java.time.LocalDate
@@ -142,6 +144,7 @@ fun ChooseBackupCategoriesDialog(
     trigger: MutableState<Boolean>,
     initialCategories: CategorySelection,
     disabledCategories: CategorySelection = emptyCategorySelection,
+    hiddenCategories: Set<Category> = emptySet(),
     onDismiss: Lambda? = null,
     buttons: @Composable (CategorySelection) -> Unit,
 ) {
@@ -167,7 +170,7 @@ fun ChooseBackupCategoriesDialog(
         Text(Str(R.string.include_settings), color = G.palette.teal200, modifier = M.padding(bottom = 12.dp).align(Alignment.Start))
 
         // Included Category buttons
-        CategoryButtons(categories.allSelected()) { cat ->
+        CategoryButtons(categories.allSelected().filterNot { it in hiddenCategories }) { cat ->
             categories = categories.toggle(cat)
         }
 
@@ -182,7 +185,10 @@ fun ChooseBackupCategoriesDialog(
         }
 
         // Excluded Category buttons
-        CategoryButtons(categories.allUnselected(), disabledCategories) { cat ->
+        CategoryButtons(
+            categories = categories.allUnselected().filterNot { it in hiddenCategories },
+            disabledCategories = disabledCategories,
+        ) { cat ->
             if (disabledCategories.contains(cat))
                 errorTrigger.value = true
             else
@@ -387,10 +393,22 @@ fun ExportButton() {
     )
 
     val categoryTrigger = retain { mutableStateOf(false)}
+    val hasNetworkPermission = remember(ctx) { Util.hasInternetPermission(ctx) }
+    val hiddenExportCategories = remember(hasNetworkPermission) {
+        Category.entries
+            .filterNot { SettingsVisibilityPolicy.isBackupCategoryVisibleForExport(it.name, hasNetworkPermission) }
+            .toSet()
+    }
+    val initialExportCategories = remember(hiddenExportCategories) {
+        CategorySelection(
+            all = CategorySelection().all - hiddenExportCategories
+        )
+    }
 
     ChooseBackupCategoriesDialog(
         trigger = categoryTrigger,
-        initialCategories = CategorySelection(),
+        initialCategories = initialExportCategories,
+        hiddenCategories = hiddenExportCategories,
         buttons = { selectedCategories ->
             RowVCenterSpaced(8) {
                 StrokeButton(
