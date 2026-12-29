@@ -604,4 +604,8 @@ class spf { // for namespace only
     class OAuth(ctx: Context) : SharedPref(ctx) {
         var phoneBlockToken by str(PhoneBlock.spfTokenKey)
     }
+
+    class Presets(ctx: Context) : SharedPref(ctx) {
+        var hasPromptedFrenchArcep by bool("preset_french_arcep_prompted")
+    }
 }

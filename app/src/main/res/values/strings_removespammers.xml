@@ -118,4 +118,36 @@
     <string name="widget_calls_short">Calls</string>
     <string name="widget_sms_short">SMS</string>
     <string name="widget_today_short">Today</string>
+
+    <!-- French ARCEP Preset -->
+    <string name="fr_arcep_rule_mainland_desc">ARCEP FR – Telemarketing (Mainland)</string>
+    <string name="fr_arcep_rule_overseas_desc">ARCEP FR – Telemarketing (Overseas)</string>
+    <string name="fr_arcep_card_title">French Telemarketing (ARCEP)</string>
+    <string name="fr_arcep_card_subtitle_off">Block all 22 official ARCEP telemarketing prefixes</string>
+    <string name="fr_arcep_card_subtitle_partial">%1$d/%2$d prefixes active · %3$d missing</string>
+    <string name="fr_arcep_card_subtitle_active">All 22 official ARCEP prefixes blocked</string>
+    <string name="fr_arcep_status_active">Active</string>
+    <string name="fr_arcep_status_partial">Partial</string>
+    <string name="fr_arcep_status_off">Off</string>
+    <string name="fr_arcep_action_activate">Activate</string>
+    <string name="fr_arcep_action_complete">Complete</string>
+    <string name="fr_arcep_action_disable">Disable</string>
+    <string name="fr_arcep_action_not_now">Not now</string>
+    <string name="fr_arcep_action_close">Close</string>
+    <string name="fr_arcep_prompt_title">Block French Telemarketing?</string>
+    <string name="fr_arcep_prompt_body">Block calls and SMS from all 22 official French ARCEP commercial telemarketing prefixes (Mainland &amp; Overseas, including the 2026 update).</string>
+    <string name="fr_arcep_prompt_partial_banner">%1$d of %2$d prefixes are already covered. Activating will add the %3$d missing prefixes without duplicating your rules:</string>
+    <string name="fr_arcep_safe_note">Matches national (0…) and international (+33, +590, +594, +596, +262) formats. Does not block contacts, standard numbers, foreign callers, or civic general-interest prefixes.</string>
+    <string name="fr_arcep_screening_paused_note">Reminder: enable Call Screening in Protection settings for blocking to take effect.</string>
+    <string name="fr_arcep_custom_rules_only_note">Covered by your custom number rules.</string>
+    <string name="fr_arcep_section_mainland">Mainland France (+33)</string>
+    <string name="fr_arcep_section_guadeloupe">Guadeloupe, St-Martin, St-Barth (+590)</string>
+    <string name="fr_arcep_section_guyane">French Guiana (+594)</string>
+    <string name="fr_arcep_section_martinique">Martinique (+596)</string>
+    <string name="fr_arcep_section_reunion_mayotte">Réunion &amp; Mayotte (+262)</string>
+    <string name="fr_arcep_decisions_footnote">ARCEP Decisions 2022-1583 &amp; 2025-2215 (2026)</string>
+    <string name="fr_arcep_snackbar_enabled">French ARCEP protection enabled</string>
+    <string name="fr_arcep_snackbar_completed">Missing ARCEP prefixes added</string>
+    <string name="fr_arcep_snackbar_disabled">French ARCEP preset removed</string>
+    <string name="fr_arcep_badge_new_2026">2026</string>
 </resources>

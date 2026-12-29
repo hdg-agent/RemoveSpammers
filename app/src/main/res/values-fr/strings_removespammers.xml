@@ -117,4 +117,36 @@
     <string name="widget_calls_short">Appels</string>
     <string name="widget_sms_short">SMS</string>
     <string name="widget_today_short">Auj.</string>
+
+    <!-- French ARCEP Preset -->
+    <string name="fr_arcep_rule_mainland_desc">ARCEP FR – Démarchage (Métropole)</string>
+    <string name="fr_arcep_rule_overseas_desc">ARCEP FR – Démarchage (Outre-mer)</string>
+    <string name="fr_arcep_card_title">Démarchage France (ARCEP)</string>
+    <string name="fr_arcep_card_subtitle_off">Bloque les 22 préfixes officiels ARCEP</string>
+    <string name="fr_arcep_card_subtitle_partial">%1$d/%2$d préfixes actifs · %3$d manquants</string>
+    <string name="fr_arcep_card_subtitle_active">Les 22 préfixes officiels ARCEP sont bloqués</string>
+    <string name="fr_arcep_status_active">Actif</string>
+    <string name="fr_arcep_status_partial">Partiel</string>
+    <string name="fr_arcep_status_off">Inactif</string>
+    <string name="fr_arcep_action_activate">Activer</string>
+    <string name="fr_arcep_action_complete">Compléter</string>
+    <string name="fr_arcep_action_disable">Désactiver</string>
+    <string name="fr_arcep_action_not_now">Plus tard</string>
+    <string name="fr_arcep_action_close">Fermer</string>
+    <string name="fr_arcep_prompt_title">Bloquer le démarchage France ?</string>
+    <string name="fr_arcep_prompt_body">Bloquez les appels et SMS des 22 préfixes officiels ARCEP de démarchage commercial (Métropole et Outre-mer, mise à jour 2026 incluse).</string>
+    <string name="fr_arcep_prompt_partial_banner">%1$d préfixes sur %2$d sont déjà couverts. L\'activation ajoutera les %3$d préfixes manquants sans dupliquer vos règles :</string>
+    <string name="fr_arcep_safe_note">Couvre les formats nationaux (0…) et internationaux (+33, +590, +594, +596, +262). Ne bloque ni vos contacts, ni les numéros classiques, ni l\'étranger, ni l\'intérêt général.</string>
+    <string name="fr_arcep_screening_paused_note">Rappel : activez le filtrage des appels dans Protection pour bloquer ces appels.</string>
+    <string name="fr_arcep_custom_rules_only_note">Couvert par vos propres règles.</string>
+    <string name="fr_arcep_section_mainland">France métropolitaine (+33)</string>
+    <string name="fr_arcep_section_guadeloupe">Guadeloupe, St-Martin, St-Barth (+590)</string>
+    <string name="fr_arcep_section_guyane">Guyane (+594)</string>
+    <string name="fr_arcep_section_martinique">Martinique (+596)</string>
+    <string name="fr_arcep_section_reunion_mayotte">La Réunion &amp; Mayotte (+262)</string>
+    <string name="fr_arcep_decisions_footnote">Décisions ARCEP 2022-1583 &amp; 2025-2215 (2026)</string>
+    <string name="fr_arcep_snackbar_enabled">Protection ARCEP France activée</string>
+    <string name="fr_arcep_snackbar_completed">Préfixes ARCEP manquants ajoutés</string>
+    <string name="fr_arcep_snackbar_disabled">Préréglage ARCEP France retiré</string>
+    <string name="fr_arcep_badge_new_2026">2026</string>
 </resources>
