@@ -7,6 +7,7 @@ import android.app.NotificationManager.IMPORTANCE_LOW
 import android.app.NotificationManager.IMPORTANCE_NONE
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.VerticalDivider
@@ -645,6 +646,13 @@ fun NotificationConfigDialog(
         trigger = trigger,
         content = {
             Column {
+                if (!G.callEnabled.value && !G.smsEnabled.value) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        GreyText(Str(R.string.call_screening_not_enabled))
+                        GreyText(Str(R.string.sms_screening_not_enabled))
+                    }
+                }
+
                 if (G.callEnabled.value) {
                     Section(
                         title = Str(R.string.call_channel),

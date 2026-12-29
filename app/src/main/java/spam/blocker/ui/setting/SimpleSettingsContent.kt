@@ -1,6 +1,5 @@
 package spam.blocker.ui.setting
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Rule
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Block
@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PersonOff
 import androidx.compose.material.icons.rounded.PhoneDisabled
 import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Tune
@@ -55,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -581,7 +581,9 @@ private fun SimpleContactsRows() {
     val ctx = LocalContext.current
     val spfContact = spf.Contact(ctx)
 
-    var isEnabled by remember { mutableStateOf(spfContact.isEnabled && Permission.contacts.isGranted) }
+    var isEnabled by remember(Permission.contacts.isGranted) {
+        mutableStateOf(spfContact.isEnabled && Permission.contacts.isGranted)
+    }
     var isStrict by remember { mutableStateOf(spfContact.isStrict) }
 
     SimpleSettingRow(
@@ -632,7 +634,9 @@ private fun SimpleRepeatedCallRow() {
     val C = G.palette
     val spfRepeated = spf.RepeatedCall(ctx)
 
-    var isEnabled by remember { mutableStateOf(spfRepeated.isEnabled && Permission.callLog.isGranted) }
+    var isEnabled by remember(Permission.callLog.isGranted) {
+        mutableStateOf(spfRepeated.isEnabled && Permission.callLog.isGranted)
+    }
     var smsEnabled by remember(Permission.readSMS.isGranted) {
         mutableStateOf(spfRepeated.isSmsEnabled && Permission.readSMS.isGranted)
     }
@@ -730,7 +734,9 @@ private fun SimpleDialedRow() {
     val C = G.palette
     val spfDialed = spf.Dialed(ctx)
 
-    var isEnabled by remember { mutableStateOf(spfDialed.isEnabled && Permission.callLog.isGranted) }
+    var isEnabled by remember(Permission.callLog.isGranted) {
+        mutableStateOf(spfDialed.isEnabled && Permission.callLog.isGranted)
+    }
     var smsEnabled by remember(Permission.readSMS.isGranted) {
         mutableStateOf(spfDialed.isSmsEnabled && Permission.readSMS.isGranted)
     }
@@ -875,6 +881,7 @@ private fun SimpleSpamDbRow(total: Int) {
     SpamDBDialog(
         trigger = popupTrigger,
         showPriority = false,
+        initialTotal = total,
     )
 
     val formattedCount = remember(total) { NumberFormat.getInstance().format(total) }
@@ -920,7 +927,7 @@ private fun SimpleCustomRulesRow(
             numberRuleCount,
             contentRuleCount,
         ),
-        iconVector = Icons.Rounded.Rule,
+        iconVector = Icons.AutoMirrored.Rounded.Rule,
         onClick = onManageClick,
     ) {
         StrokeButton(
@@ -932,7 +939,6 @@ private fun SimpleCustomRulesRow(
     }
 }
 
-@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 private fun SimpleBlockTypeRow() {
     val ctx = LocalContext.current
@@ -940,13 +946,14 @@ private fun SimpleBlockTypeRow() {
     val spfBlockType = spf.BlockType(ctx)
 
     val selected = remember { mutableIntStateOf(spfBlockType.type) }
-    val options = remember {
+    val labels = stringArrayResource(R.array.block_type_list)
+    val options = remember(labels) {
         val icons = listOf(
             R.drawable.ic_call_blocked,
             R.drawable.ic_call_miss,
             R.drawable.ic_hang,
         )
-        ctx.resources.getStringArray(R.array.block_type_list).mapIndexed { index, label ->
+        labels.mapIndexed { index, label ->
             LabelItem(
                 label = label,
                 leadingIcon = { GreyIcon20(icons[index]) },
