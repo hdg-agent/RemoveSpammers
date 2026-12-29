@@ -50,19 +50,21 @@ object FrenchArcepPresetRepository {
     }
 
     /**
-     * Idempotently inserts any missing canonical French ARCEP rules, then refreshes
-     * the ViewModel, global listeners, and home screen widgets on the main thread.
+     * Idempotently inserts or reactivates any missing canonical French ARCEP rules, then refreshes
+     * the ViewModel, global listeners, and home screen widgets without blocking the main thread.
      *
-     * @return number of rules newly inserted.
+     * @return number of rules newly inserted or reactivated.
      */
     suspend fun applyPreset(ctx: Context): Int {
         val appCtx = ctx.applicationContext
         val mainlandDesc = ctx.getString(R.string.fr_arcep_rule_mainland_desc)
         val overseasDesc = ctx.getString(R.string.fr_arcep_rule_overseas_desc)
 
-        val insertedCount = withContext(Dispatchers.IO) {
+        val (changedCount, updatedRules) = withContext(Dispatchers.IO) {
             val table = NumberRegexTable()
-            val existingSnapshots = table.listAll(appCtx).map(::toSnapshot)
+            val existingRules = table.listAll(appCtx)
+            val existingById = existingRules.associateBy { it.id }
+            val existingSnapshots = existingRules.map(::toSnapshot)
             val plannedRules = FrenchArcepPreset.planApply(existingSnapshots)
 
             plannedRules.forEach { planned ->
@@ -70,29 +72,51 @@ object FrenchArcepPresetRepository {
                     ArcepRuleScope.MAINLAND -> mainlandDesc
                     ArcepRuleScope.OVERSEAS -> overseasDesc
                 }
-                val rule = RegexRule(
-                    pattern = planned.pattern,
-                    patternFlags = planned.patternFlags,
-                    patternModeType = ModeType.PhoneNumber,
-                    description = desc,
-                    priority = planned.priority,
-                    isBlacklist = true,
-                    flags = Def.FLAG_FOR_CALL or Def.FLAG_FOR_SMS,
-                    channel = Def.DEF_SPAM_CHANNEL,
-                    schedule = "",
-                    blockType = Def.DEF_BLOCK_TYPE,
-                    blockTypeConfig = "",
-                    simSlot = null,
-                )
-                table.addNew(appCtx, rule)
+                val existingId = planned.existingRuleIdToUpdate
+                val existing = existingId?.let { existingById[it] }
+                if (existing != null) {
+                    val reactivated = existing.copy(
+                        pattern = planned.pattern,
+                        patternFlags = planned.patternFlags,
+                        patternModeType = ModeType.PhoneNumber,
+                        description = existing.description.ifBlank { desc },
+                        isBlacklist = true,
+                        flags = Def.FLAG_FOR_CALL or Def.FLAG_FOR_SMS,
+                        schedule = "",
+                        simSlot = null,
+                    )
+                    table.updateById(appCtx, existing.id, reactivated)
+                } else {
+                    val rule = RegexRule(
+                        pattern = planned.pattern,
+                        patternFlags = planned.patternFlags,
+                        patternModeType = ModeType.PhoneNumber,
+                        description = desc,
+                        priority = planned.priority,
+                        isBlacklist = true,
+                        flags = Def.FLAG_FOR_CALL or Def.FLAG_FOR_SMS,
+                        channel = Def.DEF_SPAM_CHANNEL,
+                        schedule = "",
+                        blockType = Def.DEF_BLOCK_TYPE,
+                        blockTypeConfig = "",
+                        simSlot = null,
+                    )
+                    table.addNew(appCtx, rule)
+                }
             }
-            plannedRules.size
+
+            val reloaded = if (plannedRules.isNotEmpty()) {
+                table.listAll(appCtx)
+            } else {
+                null
+            }
+            plannedRules.size to reloaded
         }
 
-        if (insertedCount > 0) {
-            notifyRulesUpdatedOnMain(appCtx)
+        if (changedCount > 0 && updatedRules != null) {
+            applyRulesToViewModelAndNotify(appCtx, updatedRules)
         }
-        return insertedCount
+        return changedCount
     }
 
     /**
@@ -103,7 +127,7 @@ object FrenchArcepPresetRepository {
      */
     suspend fun removePreset(ctx: Context): Int {
         val appCtx = ctx.applicationContext
-        val removedCount = withContext(Dispatchers.IO) {
+        val (removedCount, updatedRules) = withContext(Dispatchers.IO) {
             val table = NumberRegexTable()
             val existingSnapshots = table.listAll(appCtx).map(::toSnapshot)
             val idsToDelete = FrenchArcepPreset.planRemove(existingSnapshots)
@@ -112,18 +136,35 @@ object FrenchArcepPresetRepository {
             idsToDelete.forEach { id ->
                 deleted += table.deleteById(appCtx, id)
             }
-            deleted
+            val reloaded = if (deleted > 0) {
+                table.listAll(appCtx)
+            } else {
+                null
+            }
+            deleted to reloaded
         }
 
-        if (removedCount > 0) {
-            notifyRulesUpdatedOnMain(appCtx)
+        if (removedCount > 0 && updatedRules != null) {
+            applyRulesToViewModelAndNotify(appCtx, updatedRules)
         }
         return removedCount
     }
 
-    private suspend fun notifyRulesUpdatedOnMain(appCtx: Context) {
+    private suspend fun applyRulesToViewModelAndNotify(
+        appCtx: Context,
+        allRules: List<RegexRule>,
+    ) {
         withContext(Dispatchers.Main) {
-            G.NumberRuleVM.reloadDb(appCtx)
+            val filter = G.NumberRuleVM.filter.value
+            val visibleRules = if (filter.isNotEmpty()) {
+                allRules.filter {
+                    it.pattern.contains(filter) || it.description.contains(filter)
+                }
+            } else {
+                allRules
+            }
+            G.NumberRuleVM.rules.clear()
+            G.NumberRuleVM.rules.addAll(visibleRules)
             Events.regexRuleUpdated.fire()
             WidgetUpdater.refreshAll(appCtx)
         }

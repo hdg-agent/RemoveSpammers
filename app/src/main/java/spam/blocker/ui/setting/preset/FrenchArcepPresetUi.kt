@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -126,8 +127,11 @@ fun FrenchArcepPromptDialog() {
 
     PopupDialog(
         trigger = trigger,
+        manuallyDismissable = !isBusy,
         onDismiss = {
-            spf.Presets(ctx).hasPromptedFrenchArcep = true
+            if (!isBusy) {
+                spf.Presets(ctx).hasPromptedFrenchArcep = true
+            }
         },
         popupSize = PopupSize(minWidthDp = 310, maxWidthDp = 500, maxWidthPercentage = 0.92f),
         contentGap = 12,
@@ -169,16 +173,18 @@ fun FrenchArcepPromptDialog() {
                     isBusy = true
                     coroutineScope.launch {
                         val wasPartial = currentCoverage.status == ArcepPresetStatus.PARTIAL
-                        FrenchArcepPresetRepository.applyPreset(ctx)
+                        val changed = FrenchArcepPresetRepository.applyPreset(ctx)
                         spf.Presets(ctx).hasPromptedFrenchArcep = true
                         isBusy = false
                         trigger.value = false
-                        SnackBar.show(
-                            coroutine = coroutineScope,
-                            content = if (wasPartial) snackbarCompleted else snackbarEnabled,
-                            actionLabel = dismissLabel,
-                            onAction = { SnackBar.dismiss() },
-                        )
+                        if (changed > 0) {
+                            SnackBar.show(
+                                coroutine = coroutineScope,
+                                content = if (wasPartial) snackbarCompleted else snackbarEnabled,
+                                actionLabel = dismissLabel,
+                                onAction = { SnackBar.dismiss() },
+                            )
+                        }
                     }
                 },
             ) {
@@ -276,7 +282,8 @@ fun FrenchArcepPresetCard(
         onPauseOrDispose { }
     }
 
-    LaunchedEffect(refreshTick) {
+    val ruleListSnapshot = G.NumberRuleVM.rules.toList()
+    LaunchedEffect(refreshTick, ruleListSnapshot) {
         coverage = withContext(Dispatchers.IO) {
             FrenchArcepPresetRepository.loadCoverage(ctx)
         }
@@ -289,10 +296,11 @@ fun FrenchArcepPresetCard(
     val snackbarCompleted = stringResource(R.string.fr_arcep_snackbar_completed)
     val dismissLabel = stringResource(R.string.dismiss)
 
-    if (detailTrigger.value && currentCoverage != null) {
+    if (currentCoverage != null) {
         FrenchArcepPresetDialog(
             trigger = detailTrigger,
             coverage = currentCoverage,
+            snackbarScope = coroutineScope,
             onChanged = { refreshTick++ },
         )
     }
@@ -423,16 +431,18 @@ fun FrenchArcepPresetCard(
                         isBusy = true
                         coroutineScope.launch {
                             val wasPartial = status == ArcepPresetStatus.PARTIAL
-                            FrenchArcepPresetRepository.applyPreset(ctx)
+                            val changed = FrenchArcepPresetRepository.applyPreset(ctx)
                             spf.Presets(ctx).hasPromptedFrenchArcep = true
                             refreshTick++
                             isBusy = false
-                            SnackBar.show(
-                                coroutine = coroutineScope,
-                                content = if (wasPartial) snackbarCompleted else snackbarEnabled,
-                                actionLabel = dismissLabel,
-                                onAction = { SnackBar.dismiss() },
-                            )
+                            if (changed > 0) {
+                                SnackBar.show(
+                                    coroutine = coroutineScope,
+                                    content = if (wasPartial) snackbarCompleted else snackbarEnabled,
+                                    actionLabel = dismissLabel,
+                                    onAction = { SnackBar.dismiss() },
+                                )
+                            }
                         }
                     },
                 ) {
@@ -468,9 +478,9 @@ fun FrenchArcepPresetDialog(
     trigger: MutableState<Boolean>,
     coverage: ArcepCoverageReport,
     onChanged: () -> Unit,
+    snackbarScope: CoroutineScope = rememberCoroutineScope(),
 ) {
     val ctx = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
     var isBusy by remember { mutableStateOf(false) }
 
     val coveredSet = remember(coverage) { coverage.coveredPrefixes.toSet() }
@@ -483,6 +493,7 @@ fun FrenchArcepPresetDialog(
 
     PopupDialog(
         trigger = trigger,
+        manuallyDismissable = !isBusy,
         popupSize = PopupSize(minWidthDp = 310, maxWidthDp = 520, maxWidthPercentage = 0.92f),
         contentGap = 12,
         title = {
@@ -526,17 +537,19 @@ fun FrenchArcepPresetDialog(
                     ),
                     onClick = {
                         isBusy = true
-                        coroutineScope.launch {
-                            FrenchArcepPresetRepository.removePreset(ctx)
+                        snackbarScope.launch {
+                            val removed = FrenchArcepPresetRepository.removePreset(ctx)
                             onChanged()
                             isBusy = false
                             trigger.value = false
-                            SnackBar.show(
-                                coroutine = coroutineScope,
-                                content = snackbarDisabled,
-                                actionLabel = dismissLabel,
-                                onAction = { SnackBar.dismiss() },
-                            )
+                            if (removed > 0) {
+                                SnackBar.show(
+                                    coroutine = snackbarScope,
+                                    content = snackbarDisabled,
+                                    actionLabel = dismissLabel,
+                                    onAction = { SnackBar.dismiss() },
+                                )
+                            }
                         }
                     },
                 ) {
@@ -557,19 +570,21 @@ fun FrenchArcepPresetDialog(
                     enabled = !isBusy,
                     onClick = {
                         isBusy = true
-                        coroutineScope.launch {
+                        snackbarScope.launch {
                             val wasPartial = coverage.status == ArcepPresetStatus.PARTIAL
-                            FrenchArcepPresetRepository.applyPreset(ctx)
+                            val changed = FrenchArcepPresetRepository.applyPreset(ctx)
                             spf.Presets(ctx).hasPromptedFrenchArcep = true
                             onChanged()
                             isBusy = false
                             trigger.value = false
-                            SnackBar.show(
-                                coroutine = coroutineScope,
-                                content = if (wasPartial) snackbarCompleted else snackbarEnabled,
-                                actionLabel = dismissLabel,
-                                onAction = { SnackBar.dismiss() },
-                            )
+                            if (changed > 0) {
+                                SnackBar.show(
+                                    coroutine = snackbarScope,
+                                    content = if (wasPartial) snackbarCompleted else snackbarEnabled,
+                                    actionLabel = dismissLabel,
+                                    onAction = { SnackBar.dismiss() },
+                                )
+                            }
                         }
                     },
                 ) {

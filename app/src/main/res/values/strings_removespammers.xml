@@ -145,7 +145,7 @@
     <string name="fr_arcep_section_guyane">French Guiana (+594)</string>
     <string name="fr_arcep_section_martinique">Martinique (+596)</string>
     <string name="fr_arcep_section_reunion_mayotte">Réunion &amp; Mayotte (+262)</string>
-    <string name="fr_arcep_decisions_footnote">ARCEP Decisions 2022-1583 &amp; 2025-2215 (2026)</string>
+    <string name="fr_arcep_decisions_footnote" tools:ignore="TypographyDashes">ARCEP Decisions 2022-1583 &amp; 2025-2215 (2026)</string>
     <string name="fr_arcep_snackbar_enabled">French ARCEP protection enabled</string>
     <string name="fr_arcep_snackbar_completed">Missing ARCEP prefixes added</string>
     <string name="fr_arcep_snackbar_disabled">French ARCEP preset removed</string>

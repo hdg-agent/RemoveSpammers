@@ -104,6 +104,7 @@ data class PlannedPresetRule(
     val pattern: String,
     val patternFlags: Int = 0,
     val priority: Int = 0,
+    val existingRuleIdToUpdate: Long? = null,
 )
 
 /**
@@ -325,30 +326,38 @@ object FrenchArcepPreset {
     }
 
     /**
-     * Computes the minimal, idempotent list of canonical preset rules to insert to reach 22/22 coverage.
+     * Computes the minimal, idempotent list of canonical preset rules to insert or reactivate
+     * to reach 22/22 coverage.
      * - Returns both Mainland and Overseas on a clean install.
      * - Returns only Overseas if the user already covers all 12 Mainland prefixes via custom rules.
-     * - Returns emptyList() when already fully covered or when the canonical preset rules already exist.
+     * - If a canonical preset rule already exists but was edited to be ineligible (e.g., Call
+     *   disabled, time-scheduled, or SIM-restricted), plans an in-place reactivation via
+     *   [PlannedPresetRule.existingRuleIdToUpdate] instead of creating a duplicate row.
+     * - Returns emptyList() when already fully covered.
      */
     fun planApply(rules: List<NumberRuleSnapshot>): List<PlannedPresetRule> {
         val coverage = analyzeCoverage(rules)
         val missingScopes = coverage.missingPrefixes.map { it.scope }.toSet()
         val planned = mutableListOf<PlannedPresetRule>()
 
-        if (ArcepRuleScope.MAINLAND in missingScopes && !coverage.hasMainlandPresetRule) {
+        if (ArcepRuleScope.MAINLAND in missingScopes) {
+            val existing = rules.firstOrNull { isPresetRule(it, ArcepRuleScope.MAINLAND) }
             planned += PlannedPresetRule(
                 scope = ArcepRuleScope.MAINLAND,
                 pattern = MAINLAND_PATTERN,
                 patternFlags = 0,
                 priority = DEFAULT_RULE_PRIORITY,
+                existingRuleIdToUpdate = existing?.id,
             )
         }
-        if (ArcepRuleScope.OVERSEAS in missingScopes && !coverage.hasOverseasPresetRule) {
+        if (ArcepRuleScope.OVERSEAS in missingScopes) {
+            val existing = rules.firstOrNull { isPresetRule(it, ArcepRuleScope.OVERSEAS) }
             planned += PlannedPresetRule(
                 scope = ArcepRuleScope.OVERSEAS,
                 pattern = OVERSEAS_PATTERN,
                 patternFlags = 0,
                 priority = DEFAULT_RULE_PRIORITY,
+                existingRuleIdToUpdate = existing?.id,
             )
         }
         return planned

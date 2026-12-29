@@ -291,4 +291,53 @@ class FrenchArcepPresetTest {
         assertFalse(FrenchArcepPreset.shouldOfferOneTimePrompt(alreadyPrompted = true, coverage = empty))
         assertFalse(FrenchArcepPreset.shouldOfferOneTimePrompt(alreadyPrompted = true, coverage = partial))
     }
+
+    @Test
+    fun disabledOrModifiedCanonicalPresetRuleIsReactivatedInPlaceWithoutDuplication() {
+        val rulesWithDisabledMainland = listOf(
+            NumberRuleSnapshot(
+                id = 10L,
+                pattern = FrenchArcepPreset.MAINLAND_PATTERN,
+                isForCall = false,
+                isForSms = true,
+            ),
+            NumberRuleSnapshot(
+                id = 11L,
+                pattern = FrenchArcepPreset.OVERSEAS_PATTERN,
+                hasActiveSchedule = true,
+            ),
+        )
+
+        val coverage = FrenchArcepPreset.analyzeCoverage(rulesWithDisabledMainland)
+        assertEquals(ArcepPresetStatus.NOT_ACTIVE, coverage.status)
+        assertEquals(0, coverage.coveredCount)
+        assertEquals(22, coverage.missingCount)
+        assertTrue(coverage.hasMainlandPresetRule)
+        assertTrue(coverage.hasOverseasPresetRule)
+
+        val planned = FrenchArcepPreset.planApply(rulesWithDisabledMainland)
+        assertEquals(2, planned.size)
+        assertEquals(10L, planned.first { it.scope == ArcepRuleScope.MAINLAND }.existingRuleIdToUpdate)
+        assertEquals(11L, planned.first { it.scope == ArcepRuleScope.OVERSEAS }.existingRuleIdToUpdate)
+
+        // Also verify SIM-slot restricted canonical rule triggers in-place reactivation.
+        val simRestrictedMainland = listOf(
+            NumberRuleSnapshot(
+                id = 25L,
+                pattern = FrenchArcepPreset.MAINLAND_PATTERN,
+                simSlot = 1,
+            ),
+            NumberRuleSnapshot(
+                id = 26L,
+                pattern = FrenchArcepPreset.OVERSEAS_PATTERN,
+            ),
+        )
+        val simCoverage = FrenchArcepPreset.analyzeCoverage(simRestrictedMainland)
+        assertEquals(ArcepPresetStatus.PARTIAL, simCoverage.status)
+        assertEquals(10, simCoverage.coveredCount)
+        val simPlan = FrenchArcepPreset.planApply(simRestrictedMainland)
+        assertEquals(1, simPlan.size)
+        assertEquals(ArcepRuleScope.MAINLAND, simPlan.single().scope)
+        assertEquals(25L, simPlan.single().existingRuleIdToUpdate)
+    }
 }

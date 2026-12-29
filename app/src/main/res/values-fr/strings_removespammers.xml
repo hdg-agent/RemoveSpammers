@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Navigation Tabs -->
     <string name="tab_home">Accueil</string>
     <string name="tab_calls">Appels</string>
@@ -144,7 +144,7 @@
     <string name="fr_arcep_section_guyane">Guyane (+594)</string>
     <string name="fr_arcep_section_martinique">Martinique (+596)</string>
     <string name="fr_arcep_section_reunion_mayotte">La Réunion &amp; Mayotte (+262)</string>
-    <string name="fr_arcep_decisions_footnote">Décisions ARCEP 2022-1583 &amp; 2025-2215 (2026)</string>
+    <string name="fr_arcep_decisions_footnote" tools:ignore="TypographyDashes">Décisions ARCEP 2022-1583 &amp; 2025-2215 (2026)</string>
     <string name="fr_arcep_snackbar_enabled">Protection ARCEP France activée</string>
     <string name="fr_arcep_snackbar_completed">Préfixes ARCEP manquants ajoutés</string>
     <string name="fr_arcep_snackbar_disabled">Préréglage ARCEP France retiré</string>
