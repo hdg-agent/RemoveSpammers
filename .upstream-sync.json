@@ -1,7 +1,7 @@
 {
   "upstream_repo": "aj3423/SpamBlocker",
   "upstream_branch": "master",
-  "baseline_commit": "1ad0358",
+  "baseline_commit": "ab4410d",
   "baseline_tag": "v5.21",
-  "last_checked": "2026-12-21"
+  "last_checked": "2026-12-29"
 }
